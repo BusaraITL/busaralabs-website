@@ -79,3 +79,7 @@ header .wrap{flex-direction:row;padding:10px 0}
 .core{position:relative;top:auto;right:auto;transform:none;width:min(100%,440px);margin:10px auto 0}
 #motion{bottom:4px;right:4%;font-size:11px}
 }
+@media(max-width:850px){
+#menu[hidden]+#primary{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+#menu[hidden]+#primary a{padding:10px 0}
+}

@@ -142,11 +142,10 @@ def inspect(blob, variant):
                         (solid.get_attribute("transform") == rest) == (variant == "A")
                     )
                     page.screenshot(path=shots / f"{variant}-{width}-response.png")
-                    page.wait_for_function(
-                        "!document.querySelector('.field').hasAttribute('transform')",
-                        polling=60,
-                        timeout=4000,
-                    )
+                    until = time.monotonic() + 4
+                    while field.get_attribute("transform") is not None:
+                        require(time.monotonic() < until)
+                        page.wait_for_timeout(80)
                     n = page.evaluate("framesRun")
                     page.wait_for_timeout(200)
                     require(
@@ -187,6 +186,16 @@ def inspect(blob, variant):
                         page.wait_for_timeout(100)
                         page.mouse.move(x - 80, y + 15)
                         page.wait_for_timeout(90)
+                        require(field.get_attribute("transform") is not None)
+                        page.evaluate(
+                            """Object.defineProperty(document,"hidden",{configurable:true,value:true});document.dispatchEvent(new Event("visibilitychange"))"""
+                        )
+                        require(field.get_attribute("transform") is None)
+                        page.evaluate(
+                            """delete document.hidden;document.dispatchEvent(new Event("visibilitychange"))"""
+                        )
+                        page.mouse.move(x - 55, y + 5)
+                        page.wait_for_timeout(80)
                         page.emulate_media(reduced_motion="reduce")
                         page.wait_for_timeout(100)
                         require(
@@ -236,7 +245,17 @@ with sync_playwright() as api:
             receive=lambda blob: inspect(blob, variant),
         )
     page = browser.new_page(viewport={"width": 1360, "height": 420})
-    page.goto((preview / "B/index.html").as_uri())
+    page.route(
+        "**/*",
+        lambda route: (
+            route.fulfill(
+                path=str(preview / urlsplit(route.request.url).path.lstrip("/"))
+            )
+            if route.request.url.startswith("https://preview.invalid/")
+            else route.abort()
+        ),
+    )
+    page.goto("https://preview.invalid/B/index.html")
     page.evaluate("document.fonts.ready")
     require(page.locator("#motion").is_visible())
     page.mouse.move(1100, 300)
