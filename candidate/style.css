@@ -45,7 +45,7 @@ header .wrap{flex-direction:column;gap:8px}
 nav{gap:8px 20px;justify-content:center;font-size:13px}
 header nav a:last-child{padding:0;border:none}
 .home .hero{background-size:100% auto;background-position:center bottom -12vw}
-.home .hero .wrap{padding:55px 0 53vw}
+.home .hero .wrap{padding:55px 0 74vw}
 .home .hero p{max-width:100%}
 .hero p{font-size:16px}
 h1{font-size:7.9vw}
@@ -56,3 +56,16 @@ article{grid-template-columns:24px 1fr;gap:10px}
 article small{grid-column:2}
 footer .wrap{justify-content:center}
 }
+[hidden]{display:none!important}
+#menu{background:none;border:1px solid var(--gold);color:var(--paper);padding:10px 13px;font:14px Jakarta}
+.skip:focus{display:block;background:var(--gold);padding:10px}
+@media(max-width:850px){
+header .wrap{flex-direction:row;padding:10px 0}
+.brand{font-size:23px}
+#primary{width:100%;align-items:stretch;flex-direction:column;gap:0}
+#primary a,#primary a:last-child{padding:12px 0;border-top:1px solid #ffffff25}
+.home article a{float:right;margin-top:-30px}
+}
+.home article a{font-family:sans-serif}
+.home article h3:has(+a){padding-right:34px}
+@media(max-width:420px){.actions{gap:13px}.actions a{font-size:12px}}

@@ -231,7 +231,7 @@ def rows(items, compact=False, status=None):
         detail = f"<p>{body}</p>" if not compact else ""
         if items == services:
             detail += (
-                f'<a href="/solutions#{key}" aria-label="Explore {title}">↗</a>'
+                f'<a href="/solutions#{key}" aria-label="Explore {title}">→</a>'
                 if compact
                 else '<a href="/contact#business">Business enquiries →</a>'
             )
@@ -280,7 +280,7 @@ def render(p, edits=None, status=None):
             heading=heading,
             tag="Business technology" if home else "Busara Labs",
             action=action,
-            extra='<a href="/contact">Contact us ↗</a>' if home else "",
+            extra='<a href="/contact">Contact us →</a>' if home else "",
             content=content,
         )
     )
@@ -289,6 +289,7 @@ def render(p, edits=None, status=None):
 def build(out):
     out.mkdir(exist_ok=False)
     for path in [
+        "nav.js",
         "style.css",
         "terrain.svg",
         "../assets/images/logo/busara-labs-mark-light.svg",
@@ -313,7 +314,7 @@ def build(out):
         "".join(f"/{a} /{b} 301\n" for a, b in redirects.items())
     )
     (out / "_headers").write_text("""/*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'
   X-Robots-Tag: noindex
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
