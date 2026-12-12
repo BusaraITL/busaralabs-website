@@ -72,8 +72,10 @@ def exercise(blob):
                 require(response.status == (404 if slug == "404" else 200))
                 page.evaluate("document.fonts.ready")
                 require(
-                    page.locator("script").count() == 1
-                    and page.locator("script").get_attribute("src") == "/nav.js"
+                    page.locator("script").evaluate_all(
+                        "els=>els.map(el=>el.getAttribute('src'))"
+                    )
+                    == (["/nav.js", "/core.js"] if slug == "index" else ["/nav.js"])
                 )
                 require(not page.locator("form,input,iframe,[style]").count())
                 require(

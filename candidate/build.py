@@ -1,3 +1,4 @@
+from core import art
 from pathlib import Path
 from html import escape
 import shutil
@@ -239,7 +240,7 @@ def rows(items, compact=False, status=None):
     return result
 
 
-def render(p, edits=None, status=None):
+def render(p, edits=None, status=None, variant="B"):
     title, desc, items, url, label = pages.get(
         p,
         (
@@ -271,6 +272,8 @@ def render(p, edits=None, status=None):
         (root / "layout.html")
         .read_text()
         .format(
+            art=art(variant) if home else "",
+            core_script='<script src="/core.js" defer></script>' if home else "",
             title=title,
             desc=desc,
             canonical=base + "/" + p,
@@ -286,12 +289,12 @@ def render(p, edits=None, status=None):
     )
 
 
-def build(out):
+def build(out, variant="B"):
     out.mkdir(exist_ok=False)
     for path in [
         "nav.js",
         "style.css",
-        "terrain.svg",
+        "core.js",
         "../assets/images/logo/busara-labs-mark-light.svg",
         "../assets/fonts/dm-serif-display/DMSerifDisplay-Regular.woff2",
         "../assets/fonts/plus-jakarta-sans/PlusJakartaSans-Medium.woff2",
@@ -299,7 +302,7 @@ def build(out):
         shutil.copy(root / path, out)
     paths = ["", *pages]
     for p in paths:
-        (out / ((p or "index") + ".html")).write_text(render(p))
+        (out / ((p or "index") + ".html")).write_text(render(p, variant=variant))
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / "sitemap.xml").write_text(
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
