@@ -23,6 +23,21 @@ class Staging(unittest.TestCase):
                 check_target(clean)
             obj[key] = saved
 
+    def test_report_all_categories_without_values(self):
+        project = dict(name=PROJECT, production_branch='main', subdomain=PROJECT+'.pages.dev',
+                       source=dict(config=dict(owner='BusaraITL',repo_name=PROJECT,
+                                               production_branch='main', preview_deployment_setting='all')),
+                       deployment_configs=dict(preview=dict(
+                           d1_databases={'private_name': 'private_id'},
+                           kv_namespaces={}, services=None,
+                           queue_producers={'hidden': True},
+                           env_vars={'private_variable': 'private_value'})))
+        with self.assertRaises(ValueError) as error:
+            check_target(project)
+        self.assertEqual(str(error.exception),
+                         'Cloudflare Preview blocked before upload: d1_databases, '
+                         'queue_producers, env_vars, preview_deployment_setting must be none')
+
     def test_exact_bytes(self):
         blob = once('B2')
         self.assertNotEqual(document(blob,'1'*40), document(blob,'2'*40))

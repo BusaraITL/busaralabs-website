@@ -40,17 +40,20 @@ def check_target(project):
     require(project['name'] == PROJECT and project['production_branch'] == 'main')
     require(project['subdomain'] == PROJECT + '.pages.dev')
     preview = project['deployment_configs']['preview']
-    for key in ('d1_databases', 'kv_namespaces', 'r2_buckets', 'durable_object_namespaces',
+    # Only fixed category labels may appear in public Actions logs.
+    categories = ('d1_databases', 'kv_namespaces', 'r2_buckets', 'durable_object_namespaces',
                 'services', 'queue_producers', 'queues', 'analytics_engine_datasets',
                 'hyperdrive_bindings', 'vectorize_bindings', 'ai_bindings', 'mtls_certificates',
-                'bindings', 'send_email', 'dispatch_namespaces', 'browsers', 'email_senders'):
-        require(not preview.get(key))
-    require(not preview.get('env_vars'))
-    require(not preview.get('web_analytics_tag') and not preview.get('fail_open'))
+                'bindings', 'send_email', 'dispatch_namespaces', 'browsers', 'email_senders',
+                'env_vars', 'web_analytics_tag', 'fail_open')
+    blockers = [key for key in categories if preview.get(key)]
     config = project['source']['config']
+    if config.get('preview_deployment_setting') != 'none':
+        blockers.append('preview_deployment_setting must be none')
+    if blockers:
+        raise ValueError('Cloudflare Preview blocked before upload: ' + ', '.join(blockers))
     require(config['production_branch'] == 'main')
     require(config['owner'].lower() == 'busaraitl' and config['repo_name'] == 'busaralabs-website')
-    require(config['preview_deployment_setting'] == 'none')
 
 
 def unpack(blob, folder):
