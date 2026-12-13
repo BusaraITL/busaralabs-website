@@ -1,64 +1,98 @@
-from playwright.sync_api import sync_playwright
+"""Capture actual synthetic local actions as review films. Frame rate is playback only."""
+
 from pathlib import Path
-import math, sys, time, subprocess
+from playwright.sync_api import sync_playwright
+import math, sys, subprocess
+from urllib.parse import urlsplit
 
 root = Path(sys.argv[1]).resolve()
 with sync_playwright() as api:
     b = api.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
-    p = b.new_page(viewport={"width": 1200, "height": 700})
-    from urllib.parse import urlsplit
-
-    p.route(
-        "**/*",
-        lambda r: (
-            r.fulfill(
-                path=str(root / "preview" / urlsplit(r.request.url).path.lstrip("/"))
-            )
-            if r.request.url.startswith("https://preview.invalid/")
-            else r.abort()
-        ),
-    )
-    ff = subprocess.Popen(
-        [
-            "ffmpeg",
-            "-loglevel",
-            "error",
-            "-y",
-            "-f",
-            "image2pipe",
-            "-framerate",
-            "15",
-            "-i",
-            "-",
-            "-c:v",
-            "libx264",
-            "-pix_fmt",
-            "yuv420p",
-            "-movflags",
-            "faststart",
-            str(root / "Motion.mp4"),
-        ],
-        stdin=subprocess.PIPE,
-    )
-    for variant in "ABC":
-        p.goto("https://preview.invalid/" + variant + "/index.html")
-        p.evaluate("document.fonts.ready")
-        p.wait_for_timeout(180)
-        p.evaluate(
-            """label=>{const a=document.createElement('div');a.textContent=label;a.style.cssText='position:fixed;bottom:0;padding:14px 4%;background:#001a33;color:#fff;width:100%;font:16px Jakarta';document.body.append(a); const dot=document.createElement('div');dot.style.cssText='position:fixed;width:14px;height:14px;border:2px solid white;border-radius:50%;pointer-events:none';document.body.append(dot);document.onpointermove=e=>{dot.style.left=e.clientX-9+'px';dot.style.top=e.clientY-9+'px'}}""",
-            {
-                "A": "A   /   Flat emblem",
-                "B": "B   /   Shallow extrusion",
-                "C": "C   /   Architectural field",
-            }[variant],
+    for mode in ["motion", "keyboard", "touch"]:
+        mobile = mode == "touch"
+        p = b.new_page(
+            viewport=(
+                {"width": 390, "height": 844}
+                if mobile
+                else {"width": 1280, "height": 800}
+            ),
+            has_touch=mobile,
+            is_mobile=mobile,
         )
-        for i in range(83):
-            if i < 56:
-                t = i / 55 * 2 * math.pi
-                p.mouse.move(910 + 207 * math.cos(t), 355 + 135 * math.sin(t))
-            elif i == 56:
-                p.mouse.move(600, 580)
-            ff.stdin.write(p.screenshot(type="jpeg", quality=92))
-    ff.stdin.close()
-    assert ff.wait() == 0
+        p.route(
+            "**/*",
+            lambda r: (
+                r.fulfill(
+                    path=str(
+                        root / "preview" / urlsplit(r.request.url).path.lstrip("/")
+                    )
+                )
+                if r.request.url.startswith("https://preview.invalid/")
+                else r.abort()
+            ),
+        )
+        ff = subprocess.Popen(
+            [
+                "ffmpeg",
+                "-loglevel",
+                "error",
+                "-y",
+                "-f",
+                "image2pipe",
+                "-framerate",
+                "15",
+                "-i",
+                "-",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-movflags",
+                "faststart",
+                str(root / (mode + ".mp4")),
+            ],
+            stdin=subprocess.PIPE,
+        )
+
+        def shot(n=1):
+            frame = p.screenshot(type="jpeg", quality=90)
+            for _ in range(n):
+                ff.stdin.write(frame)
+
+        for v in ["B1", "B2"]:
+            p.goto(f"https://preview.invalid/{v}/index.html")
+            p.evaluate("document.fonts.ready")
+            p.wait_for_timeout(200)
+            p.locator(".pitch small").evaluate(
+                "(el,label)=>el.textContent=label", v + " / " + mode + " review"
+            )
+            shot(12)
+            if mode == "motion":
+                rect = p.locator(".scene").bounding_box()
+                for i in range(75):
+                    t = i / 55 * 2 * math.pi
+                    if i < 56:
+                        p.mouse.move(
+                            rect["x"] + rect["width"] * (0.5 + 0.39 * math.cos(t)),
+                            rect["y"] + rect["height"] * (0.5 + 0.32 * math.sin(t)),
+                        )
+                    elif i == 56:
+                        p.mouse.move(10, 90)
+                    shot()
+            else:
+                if not mobile:
+                    p.locator(".pitch a").last.focus()
+                for i in range(4):
+                    if mobile:
+                        p.locator(".node").nth(i).tap()
+                    else:
+                        p.keyboard.press("Tab")
+                    assert p.locator("#info" + str(i)).is_visible()
+                    p.wait_for_timeout(280)
+                    shot(25)
+                p.keyboard.press("Escape")
+                shot(12)
+        ff.stdin.close()
+        assert ff.wait() == 0
+        p.close()
     b.close()

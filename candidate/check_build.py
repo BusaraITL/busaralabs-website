@@ -8,7 +8,7 @@ from build import build
 from release import capture, package, manifest, handoff, digest, require
 
 
-def once(variant="B"):
+def once(variant="B1"):
     with TemporaryDirectory() as folder:
         out = Path(folder).resolve() / "public"
         build(out, variant)
@@ -25,7 +25,7 @@ if __name__ == "__main__":
             ["git", "status", "--porcelain", "--untracked-files=normal"], cwd=root
         )
     )
-    variant = sys.argv[2] if len(sys.argv) > 2 else "B"
+    variant = sys.argv[2] if len(sys.argv) > 2 else "B1"
     blob = once(variant)
     require(once(variant) == blob)
     document = manifest(blob, revision)
