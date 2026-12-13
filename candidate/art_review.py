@@ -25,6 +25,7 @@ def offline(files, variant):
             html = (
                 data.decode()
                 .replace('src="/', 'src="')
+                .replace('href="/DMSerif', 'href="DMSerif')
                 .replace('href="/style.css', 'href="style.css')
             )
             html = re.sub(
