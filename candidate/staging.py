@@ -2,10 +2,12 @@
 import io
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -20,7 +22,8 @@ B2 = 'b236fde4f357335aa18ee61063f382058e24fc72fcb6830126d2daa7c72e712c'
 
 
 def document(blob, sha):
-    require(digest(blob) == B2)
+    if digest(blob) != B2:
+        raise ValueError('Artifact digest mismatch')
     record = json.loads(manifest(blob, sha))
     record.update(scope='busara/staging/static/v1', project=PROJECT, branch='staging')
     return json.dumps(record, sort_keys=True, separators=(',', ':')).encode()
@@ -36,28 +39,110 @@ def prepare(folder, sha):
     print(sha, digest(blob), digest(data))
 
 
+# Only fixed labels are logged. Never print Cloudflare payloads or binding names.
+RESOURCES = set("""
+d1_databases kv_namespaces r2_buckets durable_object_namespaces services
+queue_producers queues analytics_engine_datasets hyperdrive_bindings
+vectorize_bindings ai_bindings mtls_certificates bindings send_email
+dispatch_namespaces browsers email_senders env_vars web_analytics_tag
+web_analytics_token fail_open secrets functions workers ai vectorize
+hyperdrive browser browser_rendering images workflows pipelines email
+""".split())
+METADATA = set("""
+compatibility_date compatibility_flags placement usage_model limits
+always_use_latest_compatibility_date build_image_major_version
+wrangler_config_hash deployment_trigger typed_summary observability
+""".split())
+
+
 def check_target(project):
-    require(project['name'] == PROJECT and project['production_branch'] == 'main')
-    require(project['subdomain'] == PROJECT + '.pages.dev')
-    preview = project['deployment_configs']['preview']
-    # Only fixed category labels may appear in public Actions logs.
-    categories = ('d1_databases', 'kv_namespaces', 'r2_buckets', 'durable_object_namespaces',
-                'services', 'queue_producers', 'queues', 'analytics_engine_datasets',
-                'hyperdrive_bindings', 'vectorize_bindings', 'ai_bindings', 'mtls_certificates',
-                'bindings', 'send_email', 'dispatch_namespaces', 'browsers', 'email_senders',
-                'env_vars', 'web_analytics_tag', 'fail_open')
-    blockers = [key for key in categories if preview.get(key)]
-    config = project['source']['config']
+    if not isinstance(project, dict):
+        raise ValueError('Unverifiable Pages project')
+    errors = []
+    if project.get('name') != PROJECT or project.get('subdomain') != PROJECT + '.pages.dev':
+        errors.append('Incorrect Pages project')
+    source = project.get('source')
+    config = source.get('config') if isinstance(source, dict) else None
+    if not isinstance(config, dict):
+        errors.append('Unverifiable Git configuration')
+        config = {}
+    if (str(config.get('owner')).lower() != 'busaraitl' or
+            config.get('repo_name') != PROJECT):
+        errors.append('Incorrect Git repository')
+    if project.get('production_branch') != 'main' or config.get('production_branch') != 'main':
+        errors.append('Incorrect production branch mapping')
+    if config.get('production_deployments_enabled') is not False:
+        errors.append('Automatic production deployment enabled or unverified')
+    configs = project.get('deployment_configs')
+    blockers = []
+    for name in ('production', 'preview'):
+        section = configs.get(name) if isinstance(configs, dict) else None
+        if not isinstance(section, dict):
+            errors.append('Unverifiable resource configuration for ' + name)
+            continue
+        present = sorted((k for k in RESOURCES if section.get(k)),
+                         key=lambda k: (k == 'env_vars', k))
+        variables = section.get('env_vars')
+        if isinstance(variables, dict) and any(isinstance(v, dict) and
+                v.get('type') == 'secret_text' for v in variables.values()):
+            present.append('secret_text')
+        print(name, 'populated categories:', ', '.join(present) or 'none detected')
+        if name == 'preview':
+            blockers.extend(present)
+            if any(section[k] for k in section.keys() - RESOURCES - METADATA):
+                errors.append('Unverifiable resource configuration: unknown populated Preview field')
+            for key in RESOURCES - {'fail_open', 'web_analytics_tag', 'web_analytics_token'}:
+                if section.get(key) is not None and not isinstance(section[key], (dict, list)):
+                    errors.append('Unverifiable resource configuration: ' + key)
     if config.get('preview_deployment_setting') != 'none':
         blockers.append('preview_deployment_setting must be none')
     if blockers:
-        raise ValueError('Cloudflare Preview blocked before upload: ' + ', '.join(blockers))
-    require(config['production_branch'] == 'main')
-    require(config['owner'].lower() == 'busaraitl' and config['repo_name'] == 'busaralabs-website')
+        errors.append('Cloudflare Preview blocked before upload: ' + ', '.join(blockers))
+    if errors:
+        raise ValueError(' | '.join(errors))
+
+
+def cloudflare(url, token):
+    request = urllib.request.Request(url, headers={'Authorization': 'Bearer '+token})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            data = json.load(response)
+    except urllib.error.HTTPError as err:
+        raise ValueError({401: 'Cloudflare authentication failed',
+                          403: 'Cloudflare permission denied',
+                          404: 'Pages project or deployment unavailable'}.get(
+                              err.code, 'Cloudflare configuration request failed')) from None
+    except (OSError, ValueError):
+        raise ValueError('Unverifiable Cloudflare response') from None
+    if not isinstance(data, dict) or data.get('success') is not True or not isinstance(data.get('result'), dict):
+        raise ValueError('Unverifiable Cloudflare resource configuration')
+    return data['result']
+
+
+def confirm_upload(report, url, token, sha):
+    try:
+        records = [json.loads(line) for line in report.read_text().splitlines() if line.strip()]
+        [entry] = [item for item in records if item.get('type') == 'pages-deploy']
+        uid = entry['deployment_id']
+        if not re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', uid):
+            raise ValueError()
+    except (OSError, ValueError, AttributeError, TypeError, KeyError):
+        raise ValueError('Deployment ID unverifiable after upload') from None
+    print('Cloudflare deployment ID:', uid)
+    result = cloudflare(url + '/deployments/' + uid, token)
+    metadata = result['deployment_trigger']['metadata']
+    if (result['id'] != uid or result['project_name'] != PROJECT or
+            result['environment'] != 'preview' or metadata['branch'] != 'staging' or
+            metadata['commit_hash'] != sha or result['latest_stage']['status'] != 'success' or
+            result.get('is_functions') or result.get('env_vars') or
+            not re.fullmatch(r'https://[a-z0-9-]+\.' + re.escape(PROJECT) + r'\.pages\.dev/?', result['url'])):
+        raise ValueError('Deployment failed or staging identity unverified after upload')
+    print('Verified Preview metadata:', result['url'], sha, B2)
 
 
 def unpack(blob, folder):
-    require(digest(blob) == B2)
+    if digest(blob) != B2:
+        raise ValueError('Artifact digest mismatch')
     folder.mkdir()
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         require(z.namelist() == sorted(FILES))
@@ -66,9 +151,22 @@ def unpack(blob, folder):
     require(package(capture(folder)) == blob)
 
 
+def check_approval(raw, sha):
+    if raw is None or raw == '':
+        raise ValueError("Missing staging SHA approval")
+    approved = raw.rstrip("\r\n")
+    if not re.fullmatch(r"[0-9a-f]{40}", approved):
+        raise ValueError("Malformed staging SHA approval")
+    if approved != sha:
+        raise ValueError("Approved SHA differs from the checked-out staging commit")
+
+
 def deploy(folder, sha):
-    require(os.environ['GITHUB_REPOSITORY'] == REPO and os.environ['GITHUB_REF'] == REF)
-    require(os.environ['GITHUB_EVENT_NAME'] == 'push' and os.environ['STAGING_APPROVED_SHA'] == sha)
+    for key, expected in (('GITHUB_REPOSITORY', REPO), ('GITHUB_REF', REF),
+                          ('GITHUB_EVENT_NAME', 'push')):
+        if os.environ.get(key) != expected:
+            raise ValueError(f"Staging deployment rejected: unexpected {key}")
+    check_approval(os.environ.get('STAGING_APPROVED_SHA'), sha)
     blob = (folder / 'artifact.zip').read_bytes()
     expected = document(blob, sha)
     # Verify the exact expected manifest, outside the checkout and independently
@@ -77,32 +175,52 @@ def deploy(folder, sha):
         path = Path(tmp).resolve()
         signed = path / 'manifest.json'
         signed.write_bytes(expected)
-        subprocess.run(['gh','attestation','verify',str(signed),'--repo',REPO,
-                        '--bundle',os.environ['ATTESTATION_BUNDLE'],
-                        '--signer-workflow',REPO+'/.github/workflows/deploy.yml',
-                        '--source-ref',REF,'--source-digest',sha], check=True, cwd=path,
-                       env=dict(PATH=os.environ['PATH'], HOME=tmp, GH_TOKEN=os.environ['GH_TOKEN']))
+        try:
+            subprocess.run(['gh','attestation','verify',str(signed),'--repo',REPO,
+                            '--bundle',os.environ['ATTESTATION_BUNDLE'],
+                            '--signer-workflow',REPO+'/.github/workflows/deploy.yml',
+                            '--source-ref',REF,'--source-digest',sha], check=True, capture_output=True, cwd=path,
+                           env=dict(PATH=os.environ['PATH'], HOME=tmp, GH_TOKEN=os.environ['GH_TOKEN']))
+        except (OSError, subprocess.CalledProcessError):
+            raise ValueError('Invalid or unverifiable release signature') from None
         account = os.environ['CLOUDFLARE_ACCOUNT_ID']
         token = os.environ['CLOUDFLARE_API_TOKEN']
-        require(len(account) == 32 and all(c in '0123456789abcdef' for c in account) and token)
+        if not re.fullmatch('[a-f0-9]{32}', account) or not token:
+            raise ValueError('Missing or malformed Cloudflare credentials')
         url = f'https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{PROJECT}'
-        request = urllib.request.Request(url, headers={'Authorization': 'Bearer '+token})
-        with urllib.request.urlopen(request, timeout=20) as response:
-            result = json.load(response)
-        require(result['success'] is True)
-        check_target(result['result'])
+        check_target(cloudflare(url, token))
         public = path / 'public'
         unpack(blob, public)
         cli = Path(__file__).resolve().parents[1] / 'node_modules/.bin/wrangler'
         env = dict(PATH=os.environ['PATH'], HOME=tmp, CI='true', WRANGLER_SEND_METRICS='false',
                    CLOUDFLARE_ACCOUNT_ID=account, CLOUDFLARE_API_TOKEN=token)
-        subprocess.run([str(cli),'pages','deploy',str(public),'--project-name',PROJECT,
-                        '--branch','staging','--commit-hash',sha],cwd=path,env=env,check=True)
-        require(package(capture(public)) == blob)
+        report = path / 'wrangler-output.jsonl'
+        env['WRANGLER_OUTPUT_FILE_PATH'] = str(report)
+        try:
+            subprocess.run([str(cli),'pages','deploy',str(public),'--project-name',PROJECT,
+                            '--branch','staging','--commit-hash',sha],cwd=path,env=env,check=True,capture_output=True)
+        except subprocess.CalledProcessError as exc:
+            output = (exc.stdout or b'') + (exc.stderr or b'')
+            if b'code: 10000]' in output or b'Authentication error' in output:
+                raise ValueError('Cloudflare upload authentication failed') from None
+            if b'403 Forbidden' in output or b'permission denied' in output.lower():
+                raise ValueError('Cloudflare upload permission denied') from None
+            raise ValueError('Cloudflare deployment failed') from None
+        if package(capture(public)) != blob:
+            raise ValueError('Artifact digest mismatch after upload')
+        confirm_upload(report, url, token, sha)
+
 
 
 if __name__ == '__main__':
     operation = {'prepare': prepare, 'deploy': deploy}[sys.argv[1]]
     revision = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
     require(revision == os.environ['GITHUB_SHA'])
+    if operation is deploy:
+        head = subprocess.run(['gh', 'api', 'repos/' + REPO + '/git/ref/heads/staging',
+                               '--jq', '.object.sha'], capture_output=True, text=True,
+                              env=dict(PATH=os.environ['PATH'], HOME=os.environ['HOME'],
+                                       GH_TOKEN=os.environ['GH_TOKEN']))
+        if head.returncode or head.stdout.strip() != revision:
+            raise ValueError('Staging HEAD changed or cannot be verified')
     operation(Path(os.environ['RUNNER_TEMP']) / 'b2-release', revision)
