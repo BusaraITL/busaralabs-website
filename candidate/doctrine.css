@@ -1,0 +1,50 @@
+/* The Busara Doctrine • reading layout */
+.essay{background:var(--paper);color:var(--navy);overflow-wrap:anywhere}
+.essay .essay-mast{background:var(--ink);color:var(--paper)}
+.essay .essay-mast .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:4%;align-items:center;padding-block:clamp(3rem,6vw,6rem)}
+.essay .essay-mast h1{margin:1.1rem 0 1.35rem;font:400 clamp(2.35rem,5vw,4.8rem)/1.06 Display,Georgia,serif;color:inherit;letter-spacing:-.035em}
+.essay .essay-mast p.essay-claim{font-size:clamp(1.05rem,1.46vw,1.35rem);color:var(--paper);line-height:1.66;max-width:49ch;margin:0}
+.essay .essay-mast svg{width:100%;display:block;height:auto}
+.essay .essay-mast .fold{stroke:#85a5ba;stroke-width:.9;opacity:.58}
+.essay .essay-mast .ridge{stroke:var(--gold);stroke-width:1.7}
+.essay .essay-layout{display:grid;grid-template-columns:minmax(13rem,1fr) minmax(0,2.8fr);gap:clamp(2rem,7vw,7rem);align-items:start;padding-block:clamp(2.5rem,5vw,5rem);max-width:1110px}
+.essay .essay-layout nav{display:grid;gap:0;justify-content:stretch;align-items:stretch;text-align:left;position:static;min-width:0}
+.essay .essay-layout a{display:inline-flex;align-items:center;min-height:44px;color:var(--navy);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+.essay .essay-layout nav a{display:grid;grid-template-columns:2rem auto;padding:.62rem 0;border-bottom:1px solid #c9cac6;font:inherit;font-size:.94rem;text-decoration:none}
+.essay .essay-layout nav a:hover,.essay .essay-layout a:hover{text-decoration:underline}
+.essay .essay-layout a:focus-visible{outline:3px solid #785315;outline-offset:3px}
+.essay .essay-layout nav a span{font:400 .8rem/1.4 monospace;color:#765619}
+.essay .essay-layout nav p{margin-bottom:.8rem}
+.essay .essay-layout article{display:block;margin:0;min-width:0;max-width:68ch;padding:0;border:0;font:400 clamp(1rem,1.25vw,1.125rem)/1.8 Jakarta,Arial,sans-serif;color:var(--navy);background:transparent}
+.essay .essay-layout section{margin:0;padding:0;scroll-margin-top:6rem}
+.essay .essay-layout section+section{margin-top:clamp(2.4rem,4vw,4rem);padding-top:clamp(2.4rem,4vw,4rem);border-top:1px solid #b2b9b9}
+.essay .essay-layout h2{margin:.75rem 0 1.1rem;letter-spacing:-.024em;font:400 clamp(1.85rem,3.2vw,2.6rem)/1.18 Display,Georgia,serif;color:var(--navy)}
+.essay .essay-layout p{color:inherit;margin:1em 0;max-width:inherit;font-size:inherit;line-height:inherit}
+.essay p.essay-label,.essay .essay-layout p.essay-label{font:500 .78rem/1.6 monospace;color:#775719;letter-spacing:.1em;text-transform:uppercase;margin:0}
+.essay .essay-mast p.essay-label{color:var(--gold)}
+.essay .essay-layout nav .essay-label{margin-bottom:.75rem}
+.essay .essay-layout dl{margin-block:1.8rem}
+.essay .essay-layout dt,.essay .essay-layout h3,.essay .essay-layers div{font:600 1.08em/1.38 Jakarta,Arial,sans-serif;letter-spacing:-.016em;margin:0}
+.essay .essay-layout dd{margin:.25em 0 1.2em}
+.essay .essay-layout p.essay-pull{font:400 clamp(1.4rem,2.25vw,1.9rem)/1.46 Display,Georgia,serif;padding-left:1em;border-left:3px solid #a98532;margin:1.5em 0 1em}
+.essay .essay-layout ol{list-style:decimal-leading-zero;padding-left:2.25em;margin:1.6em 0}
+.essay .essay-layout ol li{padding:.95em 0 .95em .45em;border-top:1px solid #c9cac6}
+.essay .essay-layout ol p{margin:.3em 0 0}
+.essay .essay-layout li::marker{color:#775719;font:500 .9em/1.6 monospace}
+.essay .essay-layout .essay-layers{padding:.6em clamp(1rem,3vw,2rem) .6em calc(2.25em + clamp(1rem,3vw,2rem));background:var(--ink);color:var(--paper)}
+.essay .essay-layout .essay-layers li{border-color:#ffffff40}
+.essay .essay-layout .essay-layers li:first-child{border:none}
+.essay .essay-layout .essay-layers li::marker{color:var(--gold)}
+.essay .essay-layout ul{margin-block:1em;padding-left:1.1em}
+.essay .essay-layout ul li{padding:0 0 .68em .4em}
+@media(min-width:1000px) and (min-height:750px){
+  .essay .essay-layout nav{position:sticky;top:7rem}
+}
+@media(max-width:850px){
+  .essay .essay-mast .wrap,.essay .essay-layout{grid-template-columns:1fr;gap:2rem}
+  .essay .essay-mast svg{max-height:8rem;width:100%}
+  .essay .essay-mast .wrap{padding-bottom:1rem;gap:1rem}
+  .essay .essay-layout nav{grid-template-columns:repeat(auto-fit,minmax(min(11.5rem,100%),1fr));column-gap:1.2rem}
+  .essay .essay-layout nav p{grid-column:1/-1}
+  .essay .essay-layout .essay-layers li{padding-left:.15em}
+}
