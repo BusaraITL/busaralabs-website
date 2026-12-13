@@ -1,0 +1,66 @@
+3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ] postgres (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+waiting for server to start.... done
+server started
+Django 5.2.20
+System check identified no issues (0 silenced).
+No changes detected in app 'editorial'
+Operations to perform:
+  Apply all migrations: editorial
+Running migrations:
+  Applying editorial.0001_initial... OK
+  Applying editorial.0002_draft_isolation... OK
+Operations to perform:
+  Unapply all migrations: editorial
+Running migrations:
+  Rendering model states... DONE
+  Unapplying editorial.0002_draft_isolation... OK
+  Unapplying editorial.0001_initial... OK
+Operations to perform:
+  Apply all migrations: editorial
+Running migrations:
+  Applying editorial.0001_initial... OK
+  Applying editorial.0002_draft_isolation... OK
+Found 10 test(s).
+Creating test database for alias 'default' ('test_postgres')...
+Operations to perform:
+  Apply all migrations: editorial
+Running migrations:
+  Applying editorial.0001_initial... OK
+  Applying editorial.0002_draft_isolation... OK
+System check identified no issues (0 silenced).
+test_collection_admin_and_exports_closed (editorial.tests.Isolation.test_collection_admin_and_exports_closed) ... Not Found: /api/contact
+Forbidden (Referer checking failed - no Referer.): /api/contact
+Not Found: /api/contact
+Not Found: /api/business
+Forbidden (Referer checking failed - no Referer.): /api/business
+Not Found: /api/business
+Not Found: /api/supplier
+Forbidden (Referer checking failed - no Referer.): /api/supplier
+Not Found: /api/supplier
+Not Found: /admin/
+Forbidden (Referer checking failed - no Referer.): /admin/
+Not Found: /admin/
+Not Found: /export
+Forbidden (Referer checking failed - no Referer.): /export
+Not Found: /export
+Not Found: /api/telemetry
+Forbidden (Referer checking failed - no Referer.): /api/telemetry
+Not Found: /api/telemetry
+ok
+test_db_rejects_invalid_or_duplicate_digest (editorial.tests.Isolation.test_db_rejects_invalid_or_duplicate_digest) ... ok
+test_delivery_disabled (editorial.tests.Isolation.test_delivery_disabled) ... ok
+test_draft_append_only (editorial.tests.Isolation.test_draft_append_only) ... ok
+test_external_configuration_rejected (editorial.tests.Isolation.test_external_configuration_rejected) ... ok
+test_forbidden_write_does_not_log_success (editorial.tests.Isolation.test_forbidden_write_does_not_log_success) ... ok
+test_no_direct_audit_mutation (editorial.tests.Isolation.test_no_direct_audit_mutation) ... ok
+test_officer_cannot_read_content (editorial.tests.Isolation.test_officer_cannot_read_content) ... ok
+test_postgres_unix_only (editorial.tests.Isolation.test_postgres_unix_only) ... ok
+test_scoped_read_and_transactional_event (editorial.tests.Isolation.test_scoped_read_and_transactional_event) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.023s
+
+OK
+Destroying test database for alias 'default' ('test_postgres')...
+waiting for server to shut down.... done
+server stopped
