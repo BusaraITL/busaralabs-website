@@ -207,6 +207,7 @@ jobs:
       - name: Verify staging approval and upload only the attested B2 content
         working-directory: candidate
         env:
+          PREVIEW_CLEANUP_SHA: ${{ vars.PREVIEW_CLEANUP_SHA }}
           STAGING_APPROVED_SHA: ${{ vars.STAGING_APPROVED_SHA }}
           ATTESTATION_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
           GH_TOKEN: ${{ github.token }}

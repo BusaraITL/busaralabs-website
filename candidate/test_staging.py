@@ -25,7 +25,7 @@ class Staging(unittest.TestCase):
         clean = dict(name=PROJECT, production_branch='main', subdomain=PROJECT+'.pages.dev',
                      source=dict(config=dict(owner='BusaraITL', repo_name=PROJECT,
                                              production_branch='main', production_deployments_enabled=False, preview_deployment_setting='none')),
-                     deployment_configs=dict(production={},preview={}))
+                     deployment_configs=dict(production={},preview=dict(fail_open=False)))
         check_target(clean)
         for key in ['env_vars','d1_databases','kv_namespaces','queue_producers','services','web_analytics_tag']:
             case = deepcopy(clean)
@@ -82,7 +82,7 @@ class Staging(unittest.TestCase):
         project = dict(name=PROJECT, production_branch='main', subdomain=PROJECT+'.pages.dev',
                        source=dict(config=dict(owner='BusaraITL',repo_name=PROJECT,
                                                production_branch='main',production_deployments_enabled=False, preview_deployment_setting='none')),
-                       deployment_configs=dict(production={},preview={}))
+                       deployment_configs=dict(production={},preview=dict(fail_open=False)))
         response = MagicMock()
         response.__enter__.return_value.read.return_value = json.dumps(dict(success=True,result=project))
         with TemporaryDirectory() as temp:
@@ -161,3 +161,77 @@ class Staging(unittest.TestCase):
             self.assertIn('Incorrect Pages project', str(error.exception))
             self.assertIn('Incorrect production branch mapping', str(error.exception))
             self.assertNotIn('private', str(error.exception))
+
+class PreviewConfiguration(unittest.TestCase):
+    def setUp(self):
+        import tomllib
+        legacy = tomllib.loads((Path(__file__).resolve().parents[1] / 'wrangler.toml').read_text())['env']['preview']
+        self.preview = dict(
+            d1_databases={'DB': dict(id=legacy['d1_databases'][0]['database_id'])},
+            kv_namespaces={'RATE_LIMIT_KV': dict(namespace_id=legacy['kv_namespaces'][0]['id'])},
+            queue_producers={'CONTACT_QUEUE': dict(name='contact-staging')},
+            env_vars={k: dict(type='plain_text', value=v) for k,v in legacy['vars'].items()},
+            fail_open=True)
+        self.project = dict(name=PROJECT, production_branch='main', subdomain=PROJECT+'.pages.dev',
+            source=dict(config=dict(owner='BusaraITL',repo_name=PROJECT,production_branch='main',
+                                    production_deployments_enabled=False,preview_deployment_setting='none')),
+            deployment_configs=dict(preview=self.preview,production=dict(
+                d1_databases={'DB': dict(id='other')},kv_namespaces={'KV': dict(namespace_id='other')},
+                queue_producers={'Q': dict(name='other')})))
+        self.clean = deepcopy(self.project)
+        self.clean['deployment_configs']['preview'] = dict(fail_open=False)
+
+    def test_exact_patch_and_readback(self):
+        from unittest.mock import patch
+        from staging import configure_target, preview_patch
+        sha = 'a'*40
+        expected = dict(deployment_configs=dict(preview=dict(
+            d1_databases={'DB':None},kv_namespaces={'RATE_LIMIT_KV':None},
+            queue_producers={'CONTACT_QUEUE':None},env_vars=dict.fromkeys(self.preview['env_vars']),
+            fail_open=False)))
+        self.assertEqual(preview_patch(self.project), expected)
+        self.assertIsNone(preview_patch(self.clean))
+        with patch.dict('os.environ', PREVIEW_CLEANUP_SHA=sha), patch('staging.cloudflare',
+                side_effect=[self.project, {}, self.clean]) as cf:
+            configure_target('url','fixture',sha)
+            self.assertEqual(cf.call_count,3)
+            self.assertEqual(cf.call_args_list[1].args[2],expected)
+
+    def test_reject_unsafe_plans(self):
+        from staging import preview_patch
+        for key in ('d1_databases','kv_namespaces','queue_producers'):
+            case = deepcopy(self.project)
+            case['deployment_configs']['production'][key] = self.preview[key]
+            with self.assertRaises(ValueError):
+                preview_patch(case)
+        for extra in [dict(env_vars={'ENVIRONMENT':dict(type='secret_text',value='staging')}),
+                      dict(services={'new':{}}), dict(d1_databases={'DB':dict(id='other')}),
+                      dict(fail_open=None), dict(env_vars={'unexpected':{}})]:
+            case = deepcopy(self.project)
+            case['deployment_configs']['preview'].update(extra)
+            with self.assertRaises(ValueError):
+                preview_patch(case)
+        self.project['production_branch']='staging'
+        with self.assertRaises(ValueError):
+            preview_patch(self.project)
+
+    def test_no_write_without_specific_permission(self):
+        from staging import configure_target
+        from unittest.mock import patch
+        for approval in ('','b'*40):
+            with patch.dict('os.environ', PREVIEW_CLEANUP_SHA=approval), patch('staging.cloudflare',
+                    return_value=self.project) as cf:
+                with self.assertRaises(ValueError):
+                    configure_target('url','fixture','a'*40)
+                cf.assert_called_once_with('url','fixture')
+
+    def test_readback_blocks_residual_bindings_or_production_drift(self):
+        from staging import configure_target
+        from unittest.mock import patch
+        changed = deepcopy(self.clean)
+        changed['deployment_configs']['production'] = {}
+        for response in (changed,self.project):
+            with patch.dict('os.environ', PREVIEW_CLEANUP_SHA='a'*40), patch('staging.cloudflare',
+                    side_effect=[self.project,{},response]):
+                with self.assertRaises(ValueError):
+                    configure_target('url','fixture','a'*40)

@@ -102,8 +102,81 @@ def check_target(project):
         raise ValueError(' | '.join(errors))
 
 
-def cloudflare(url, token):
+def preview_patch(project):
+    """Plan only the legacy Preview detachments. Never send actual resource IDs."""
+    import copy
+    import tomllib
+    planned = copy.deepcopy(project)
+    configs = planned.get('deployment_configs', {})
+    preview = configs.get('preview')
+    production = configs.get('production')
+    if not isinstance(preview, dict) or not isinstance(production, dict):
+        raise ValueError('Cannot verify Preview and Production configuration')
+    legacy = tomllib.loads((Path(__file__).resolve().parents[1] / 'wrangler.toml').read_text())['env']['preview']
+    expected = {
+        'd1_databases': ('DB', 'id', legacy['d1_databases'][0]['database_id']),
+        'kv_namespaces': ('RATE_LIMIT_KV', 'namespace_id', legacy['kv_namespaces'][0]['id']),
+        'queue_producers': ('CONTACT_QUEUE', 'name', 'contact-staging'),
+    }
+    changes = {}
+    for kind, (name, field, identity) in expected.items():
+        bindings = preview.get(kind)
+        if not bindings:
+            continue
+        live = production.get(kind)
+        if (not isinstance(bindings, dict) or set(bindings) != {name}
+                or not isinstance(bindings[name], dict) or bindings[name].get(field) != identity
+                or not isinstance(live, dict) or not live
+                or any(not isinstance(item, dict) or not item.get(field) or item[field] == identity
+                       for item in live.values())):
+            raise ValueError('Unexpected or shared binding, no change: ' + kind)
+        changes[kind] = {name: None}
+        preview[kind] = {}
+    variables = preview.get('env_vars')
+    if variables:
+        if not isinstance(variables, dict) or any(
+                name not in legacy['vars'] or not isinstance(item, dict)
+                or item.get('type') != 'plain_text' or item.get('value') != legacy['vars'][name]
+                for name, item in variables.items()):
+            raise ValueError('Unexpected Preview variable or secret, no change')
+        changes['env_vars'] = dict.fromkeys(variables)
+        preview['env_vars'] = {}
+    if preview.get('fail_open') is True:
+        changes['fail_open'] = preview['fail_open'] = False
+    elif preview.get('fail_open') is not False:
+        raise ValueError('Cannot verify Preview fail mode')
+    print('Checking proposed configuration before any update')
+    check_target(planned)
+    if not changes:
+        return None
+    if preview.get('wrangler_config_hash'):
+        changes['wrangler_config_hash'] = preview['wrangler_config_hash']
+    return {'deployment_configs': {'preview': changes}}
+
+
+def configure_target(url, token, sha):
+    project = cloudflare(url, token)
+    if os.environ.get('PREVIEW_CLEANUP_SHA') == sha:
+        payload = preview_patch(project)
+        if payload:
+            print('Applying approved Preview-only configuration')
+            cloudflare(url, token, payload)
+            current = cloudflare(url, token)
+            if (current.get('deployment_configs', {}).get('production') !=
+                    project['deployment_configs']['production']):
+                raise ValueError('Production configuration changed during update, upload stopped')
+            project = current
+    check_target(project)
+    if project['deployment_configs']['preview'].get('fail_open') is not False:
+        raise ValueError('Cannot verify Preview fail-closed mode')
+
+
+def cloudflare(url, token, payload=None):
     request = urllib.request.Request(url, headers={'Authorization': 'Bearer '+token})
+    if payload is not None:
+        request.method = 'PATCH'
+        request.add_header('Content-Type', 'application/json')
+        request.data = json.dumps(payload).encode()
     try:
         with urllib.request.urlopen(request, timeout=20) as response:
             data = json.load(response)
@@ -188,9 +261,10 @@ def deploy(folder, sha):
         if not re.fullmatch('[a-f0-9]{32}', account) or not token:
             raise ValueError('Missing or malformed Cloudflare credentials')
         url = f'https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{PROJECT}'
-        check_target(cloudflare(url, token))
+
         public = path / 'public'
         unpack(blob, public)
+        configure_target(url, token, sha)
         cli = Path(__file__).resolve().parents[1] / 'node_modules/.bin/wrangler'
         env = dict(PATH=os.environ['PATH'], HOME=tmp, CI='true', WRANGLER_SEND_METRICS='false',
                    CLOUDFLARE_ACCOUNT_ID=account, CLOUDFLARE_API_TOKEN=token)
