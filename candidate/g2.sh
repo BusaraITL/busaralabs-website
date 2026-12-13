@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run from clean candidate directory. Supply a NEW absolute output, axe and original B ZIP.
+# Run from clean candidate directory. Supply a NEW absolute output, axe and G2-003 B2 artifact.zip.
 set -euxo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 mkdir "$1"
@@ -17,6 +17,7 @@ echo "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb  $2" | sh
 python art_review.py "$1"
 python hero_test.py "$1" > "$1/hero.log"
 python corporate_test.py "$1" "$2" > "$1/corporate.log"
+python contrast.py "$1"
 python measure.py "$1" "$3" > "$1/performance.jsonl"
 python record_motion.py "$1"
 git diff --exit-code

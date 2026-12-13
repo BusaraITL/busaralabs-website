@@ -293,8 +293,8 @@ def product_content(detail=False):
             "A digital economic infrastructure initiative exploring how people and businesses could coordinate across a market.",
         ][i]
         more = [
-            "Busara Labs owns Duka and retains the core software and intellectual property. Customers are intended to control their operational data and configuration under product terms.",
-            "Paamoja has a separate system for registering interest. Registration does not create an account, reserve a service, provide access or confirm availability. This website collects no waitlist information.",
+            "The aim is for each retailer to control their operational data and configure the software around their business.",
+            "Any future registration of interest would be separate from this website. Joining a waitlist would not create an account or reserve access.",
         ][i]
         action = (
             f"<p>{more}</p>" if detail else link("/products#" + slug, "About " + title)

@@ -504,6 +504,14 @@ def test_page(browser, files, variant, width, mode, pictures, report):
                     page.wait_for_timeout(450)
                     state(page, n)
                 shot(f"hover-{n+1}")
+                if title.is_visible() and mode == 'live':
+                    start = box_center(nodes.nth(n))
+                    end = box_center(page.locator(INFO).nth(n))
+                    page.mouse.move(*start)
+                    for step in range(1, 21):
+                        page.mouse.move(*(a + (b-a)*step/20 for a,b in zip(start,end)))
+                        page.wait_for_timeout(55)
+                        state(page, n)
                 page.locator(INFO).nth(n).hover()
                 page.wait_for_timeout(430)
                 state(page, n)
