@@ -49,8 +49,6 @@ header .wrap{padding-block:1rem}
 .scene{width:100%;position:relative;touch-action:pan-y pinch-zoom;background:radial-gradient(ellipse,#19395873,transparent 68%)}
 .scene svg{display:block;width:100%;pointer-events:none;user-select:none}
 .node{border-radius:50%;width:46px;height:46px;position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;padding:0;touch-action:pan-y pinch-zoom}
-.node span{display:grid;place-items:center;background:#091d30;border:1px solid var(--gold);color:#ffe1a0;box-shadow:0 0 0 4px #051523a8;border-radius:50%;width:32px;height:32px;font:600 .78rem Jakarta,Arial,sans-serif}
-.node[aria-expanded=true] span{background:var(--gold);color:var(--ink);width:38px;height:38px}
 .node:focus-visible{border-radius:50%}
 .engaged .field[data-active=false]{opacity:.48}
 .engaged .field[data-active=true] path:nth-child(2){stroke:#ffe4a2;stroke-width:3;opacity:1}
@@ -147,6 +145,19 @@ header .wrap{padding-block:.7rem}
 small{font-size:.65rem}
 .reveal{min-height:4.6em;font-size:.83rem}
 .tools{font-size:.78rem}
-.node span{font-size:.75rem;width:28px;height:28px}
-.node[aria-expanded=true] span{width:34px;height:34px}
+}
+
+.node span{width:15px;height:15px;border:3px solid var(--ink);border-radius:50%;background:var(--gold);outline:1px solid var(--gold);box-shadow:0 0 0 4px #04132299}
+.node[aria-expanded=true] span{width:20px;height:20px;background:#ffe4a2;outline:2px solid var(--gold)}
+.local-title{display:none}
+@media(min-width:851px) and (min-width:52em){
+ .node[aria-expanded=true]{z-index:1}
+ .node[aria-expanded=true] .local-title{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:100%;white-space:nowrap;background:var(--ink);color:#ffe4a2;padding:.25em .65em;font-size:.9rem;border-bottom:1px solid var(--gold)}
+ .n0[aria-expanded=true] .local-title,.n2[aria-expanded=true] .local-title{top:100%;bottom:auto;border-bottom:none;border-top:1px solid var(--gold)}
+ .n3[aria-expanded=true] .local-title{left:0;transform:none}
+ .n2[aria-expanded=true] .local-title{left:auto;right:0;transform:none}
+}
+@media(forced-colors:active){
+ .node span{border-color:ButtonText;outline-color:CanvasText}
+ .node[aria-expanded=true] span{border-color:Highlight;outline-color:Highlight}
 }

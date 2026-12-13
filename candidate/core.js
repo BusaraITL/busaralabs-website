@@ -59,8 +59,8 @@
     });
     if (dismissed >= 0 && distances[dismissed]>49) dismissed=-1;
     const nearest = distances.indexOf(Math.min(...distances));
-    if (nearest !== dismissed && distances[nearest]<=34) {
-      if (current !== nearest) show(nearest);
+    if (current >= 0 && nodes[current].contains(e.target) || nearest !== dismissed && distances[nearest]<=34) {
+      if (!nodes[current]?.contains(e.target) && current !== nearest) show(nearest);
       clearTimeout(leaveTimer);
       leaveTimer = null;
     } else if (current >= 0 && distances[current] <=49) {

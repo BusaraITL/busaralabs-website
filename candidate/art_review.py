@@ -54,7 +54,7 @@ for variant in ("B1", "B2"):
     """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Busara Core · B1 and B2</title><link rel="stylesheet" href="review.css"></head>
 <body><main><p>BUSARA LABS / G2</p><h1>The Busara Core</h1><div class="choice">
 <a href="B1/index.html">B1 · Restrained →</a><a href="B2/index.html">B2 · Architectural →</a></div>
-<img src="comparison.jpg" alt="Standard emblem, restrained B1 and deeper B2 with four numbered Doctrine nodes">
+<img src="comparison.jpg" alt="Standard emblem, restrained B1 and deeper B2 with four Doctrine markers">
 <p>Open either version to explore all 13 pages. On Home, move near a number, tap it or press Tab. Use Escape to dismiss the explanation. Motion can be paused without hiding the information.</p>
 <p>Use Back to return to this comparison. The two versions share the same content.</p></main></body></html>"""
 )

@@ -122,9 +122,9 @@ if __name__ == "__main__":
         baseline = Path(sys.argv[2]).read_bytes()
         require(
             digest(baseline)
-            == "9c6a08ceda8a829a9da03a7684d7f721647c7f0ae05b26b1ddba71ee25382f54"
+            == "148f0c1537b31a4149924a5f271bdafc2e6b9bcff60f905872533478edce27b5"
         )
-        measure(b, baseline, "B")
+        measure(b, baseline, "G2-003-B2")
         for v in ["B1", "B2"]:
             measure(b, verify(root / v), v)
         b.close()

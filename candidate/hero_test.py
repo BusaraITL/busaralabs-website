@@ -55,12 +55,21 @@ GEOMETRY = """() => {
   if(motion && motion.getClientRects().length) nodes.push(motion);
   nodes.forEach((n,i)=>{
     const [left,top,right,bottom]=rect(n);
-    if(right-left<24 || bottom-top<24) errors.push('undersized target '+i);
+    if(right-left<44 || bottom-top<44) errors.push('undersized target '+i);
     if(left<-.5 || right>innerWidth+.5) errors.push('target outside viewport '+i);
     if(nodes.slice(i+1).some(m=>intersect(n,m))) errors.push('overlapping targets '+i);
     const cx=(left+right)/2,cy=(top+bottom)/2;
     if(cy>=0 && cy<innerHeight && !n.contains(document.elementFromPoint(cx,cy))) errors.push('obscured target '+i);
   });
+  const local=Array.from(scene.querySelectorAll('.local-title')).filter(n=>n.getClientRects().length);
+  const expanded=scene.querySelector('[aria-expanded=true]');
+  if(local.length!==(expanded && innerWidth>=851 ? 1 : 0)) errors.push('local title count');
+  for(const title of local){
+    const [x,y,r,b]=rect(title), [l,t,h,k]=rect(scene);
+    if(title.parentNode!==expanded || title.textContent!==expanded.ariaLabel ||
+       getComputedStyle(title).writingMode!=='horizontal-tb' || x<l-1 || r>h+1 || y<t-1 || b>k+1 ||
+       nodes.some(m=>m!==expanded && intersect(title,m))) errors.push('local title geometry '+[x,y,r,b,l,t,h,k]);
+  }
   const labels=[...document.querySelectorAll('.reveal [data-info]')].filter(n=>n.getClientRects().length);
   labels.forEach(n=>{
     const [left,top,right,bottom]=rect(n);
@@ -489,6 +498,11 @@ def test_page(browser, files, variant, width, mode, pictures, report):
                 nodes.nth(n).hover()
                 state(page, n)
                 inspect_layout(page)
+                title = nodes.nth(n).locator('.local-title')
+                if title.is_visible():
+                    page.mouse.move(*box_center(title), steps=25)
+                    page.wait_for_timeout(450)
+                    state(page, n)
                 shot(f"hover-{n+1}")
                 page.locator(INFO).nth(n).hover()
                 page.wait_for_timeout(430)

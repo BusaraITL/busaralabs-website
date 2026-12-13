@@ -28,11 +28,11 @@ services = [
 products = [
     (
         "Duka",
-        "Retail business operations software. Busara owns Duka and retains the core software and intellectual property. Customers are intended to control their operational data and configuration under product terms.",
+        "Retail business operations software. Duka is being designed to help retailers manage their day-to-day operations and control their business settings.",
     ),
     (
         "Paamoja",
-        "A digital economic infrastructure initiative. Waitlist registration would express interest only. It would create no account, grant no access and reserve no service. Availability remains unconfirmed.",
+        "A digital economic infrastructure initiative. Paamoja is in development. This site does not accept registrations or reserve access.",
     ),
 ]
 steps = [
@@ -417,12 +417,12 @@ def footer(p):
  <nav aria-label="Legal">{'<strong>Legal</strong>'}{links(legal,p)}</nav></div>"""
 
 
-def render(p, variant="B1"):
+def render(p, variant="B2"):
     title, desc, items, url, label = pages.get(
         p,
         (
             "Building technology. Enabling possibilities.",
-            "We work with businesses on cloud infrastructure, IT support and software. We also develop our own products, Duka and Paamoja.",
+            "Explore cloud infrastructure, IT support and software options for your business. Duka and Paamoja are our own products in development.",
             [],
             None,
             None,
@@ -449,7 +449,7 @@ def render(p, variant="B1"):
     )
 
 
-def build(out, variant="B1"):
+def build(out, variant="B2"):
     out.mkdir(exist_ok=False)
     for path in [
         "nav.js",

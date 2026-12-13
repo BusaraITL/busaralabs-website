@@ -77,7 +77,7 @@ def art(variant):
     yaw, pitch, depth = (-0.27, 0.145, 37) if variant == "B1" else (-0.395, 0.205, 53)
     groups, _ = field(variant)
     nodes = "".join(
-        f'<button type="button" class="node n{i}" aria-label="{title}" aria-expanded="false" aria-controls="info{i}" aria-describedby="desc{i}" hidden><span aria-hidden="true">0{i+1}</span></button>'
+        f'<button type="button" class="node n{i}" aria-label="{title}" aria-expanded="false" aria-controls="info{i}" aria-describedby="desc{i}" hidden><span aria-hidden="true"></span><b class="local-title" aria-hidden="true">{title}</b></button>'
         for i, (title, desc) in enumerate(concepts)
     )
     notes = "".join(

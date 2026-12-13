@@ -129,7 +129,7 @@ def scan(browser, blob, folder, axe):
             if width in (360, 1440):
                 p.evaluate("()=>{" + axe + "\n}")
                 result = p.evaluate(
-                    """async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {passes:r.passes.length,incomplete:r.incomplete.map(i=>i.id),violations:r.violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary])])}}"""
+                    """async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});return {passes:r.passes.length,incomplete:r.incomplete.map(i=>[i.id,i.nodes.map(n=>n.target)]),violations:r.violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary])])}}"""
                 )
                 findings.append([slug, width, result])
                 print("axe", slug, width, result["violations"], flush=True)
@@ -147,4 +147,4 @@ if __name__ == "__main__":
         browser = api.chromium.launch(
             executable_path="/usr/bin/chromium", args=["--no-sandbox"]
         )
-        scan(browser, verify(out / "B1"), out, Path(sys.argv[2]).read_text())
+        scan(browser, verify(out / "B2"), out, Path(sys.argv[2]).read_text())
