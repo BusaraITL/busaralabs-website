@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 from corporate_test import verify
+from release import PAGES
 
 root = Path(sys.argv[1])
 with zipfile.ZipFile(io.BytesIO(verify(root / 'B2'))) as z:
@@ -29,7 +30,12 @@ with sync_playwright() as api, (root/'contrast.csv').open('w') as f:
     writer = csv.writer(f)
     writer.writerow(['route','width','component','foreground','background','ratio','WCAG 1.4.3','action'])
     cases = failures = 0
-    for slug,width,result in json.loads((root/'axe.json').read_text()):
+    scans = json.loads((root/'axe.json').read_text())
+    expected = {(slug, width) for slug in PAGES for width in (360, 1440)}
+    assert len(scans) == len(expected)
+    assert {(slug, width) for slug, width, _ in scans} == expected
+    assert all(not result['violations'] for _, _, result in scans)
+    for slug,width,result in scans:
         for rule,targets in result['incomplete']:
             assert rule == 'color-contrast'
             cases += 1
@@ -67,7 +73,8 @@ with sync_playwright() as api, (root/'contrast.csv').open('w') as f:
                     status = 'EXEMPT logotype (gradient bound)' if logo else ('PASS' if ratio>=4.5 else 'FAIL')
                     writer.writerow([slug,width,selector,fg,bg,round(ratio,3),status,'adjust colour' if status=='FAIL' else 'none'])
     print(cases,'page-width cases',failures,'failures')
-    assert cases == 22 and not failures
+    assert cases == sum(len(result["incomplete"]) for _, _, result in scans)
+    assert not failures
     page.emulate_media(forced_colors='active',reduced_motion='reduce')
     page.goto('https://review.invalid/index.html')
     for i,node in enumerate(page.locator('.node').all()):
