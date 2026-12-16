@@ -5,207 +5,36 @@ import shutil
 
 root = Path(__file__).resolve().parent
 base = "https://busaralabs.com"
-nav = ["", "about", "solutions", "products", "careers", "contact"]
-legal = ["privacy", "terms", "cookies", "disclaimer"]
-services = [
-    (
-        "Cloud hosting and infrastructure",
-        "For businesses planning where to run applications. Discuss compute, storage and network requirements. Regions and capacity depend on the hosting provider.",
-    ),
-    (
-        "Managed IT and technical services",
-        "For organisations maintaining business systems. Discuss device management, troubleshooting and ongoing maintenance. Coverage and support hours require agreement.",
-    ),
-    (
-        "Software development and integrations",
-        "For teams connecting tools or replacing manual tasks. Discuss application design, implementation and testing. Integration depends on access to each system and its API.",
-    ),
-    (
-        "Domains and business email",
-        "For businesses setting up a web address and mailboxes. Discuss domain selection, DNS and email configuration. Registration and mailbox terms depend on suppliers.",
-    ),
-]
-products = [
-    (
-        "Duka",
-        "Retail business operations software. Duka is being designed to help retailers manage their day-to-day operations and control their business settings.",
-    ),
-    (
-        "Paamoja",
-        "A digital economic infrastructure initiative. Paamoja is in development. This site does not accept registrations or reserve access.",
-    ),
-]
-steps = [
-    ("Observe", "Watch how work happens and where it slows down."),
-    ("Listen", "Ask the people doing the work what gets in their way."),
-    ("Research", "Compare accounts and examine the rules behind recurring problems."),
-    ("Validate", "Test whether the evidence supports the explanation."),
-    (
-        "Design the Institution",
-        "Define responsibilities, decisions and safeguards before choosing tools.",
-    ),
-    (
-        "Build What Can Be Trusted",
-        "Translate those decisions into technology and check it against the original problem.",
-    ),
-]
+import content as copy
+
+nav = ["", "about", "infrastructure", "solutions", "products", "research", "careers", "contact"]
+legal = list(copy.LEGAL)
 pages = {
-    "about": (
-        "About Busara Labs",
-        "Busara Labs is a commercial technology company. We work on business infrastructure, technical services and our own software products.",
-        [
-            (
-                "How we work",
-                "Service work starts with a business requirement. Product development asks whether the same need arises across businesses. Both begin with understanding the work.",
-            ),
-            ("Our products", products[0][1]),
-        ],
-        "/doctrine",
-        "Read our doctrine",
-    ),
-    "doctrine": (
-        "Infrastructure for Trust",
-        "We believe honest effort deserves a fair chance. A recurring problem in a market or a workplace deserves investigation before anyone writes software. Problem → Understanding → Institution → Technology. Technology comes last.",
-        steps,
-        "/solutions",
-        "Explore solutions",
-    ),
-    "solutions": (
-        "Solutions",
-        "Four areas of work for businesses. Availability and delivery terms remain unconfirmed.",
-        services,
-        "/contact#business",
-        "Business enquiries",
-    ),
-    "products": (
-        "Products",
-        "Duka and Paamoja are both in development. Neither is available for use.",
-        products,
-        "/about",
-        "About Busara Labs",
-    ),
-    "careers": (
-        "Careers",
-        "We are not accepting applications. Please do not send a CV or personal details.",
-        [
-            (
-                "Engineering and infrastructure",
-                "Software engineering, infrastructure and security cover how systems are built, connected and maintained.",
-            ),
-            (
-                "Product and design",
-                "These disciplines investigate business problems and shape how people use software.",
-            ),
-            (
-                "Operations and business development",
-                "This work connects business needs with delivery planning and commercial relationships.",
-            ),
-        ],
-        "/doctrine",
-        "How we work",
-    ),
-    "contact": (
-        "Contact",
-        "Online enquiries are closed. No details can be submitted and no reply will be generated.",
-        [
-            (
-                "Business enquiries",
-                "For businesses discussing a service or technical requirement.",
-            ),
-            (
-                "Supplier enquiries",
-                "For suppliers describing goods or services they offer to Busara Labs.",
-            ),
-        ],
-        "/privacy",
-        "Read the privacy notice",
-    ),
-    "research-journal": (
-        "Research Journal",
-        "The journal is under review.",
-        [
-            (
-                "Issue identification",
-                "Recognising a recurring problem before proposing a solution.",
-            ),
-            (
-                "Discovery and listening",
-                "Testing whether the problem was individual or collective.",
-            ),
-        ],
-        "/doctrine",
-        "Our approach",
-    ),
-    "privacy": (
-        "Privacy notice",
-        "Draft for this local preview. Busara Infrastructure & Technology Labs Ltd has disabled business and supplier intake.",
-        [
-            (
-                "Your information",
-                "This preview has no visitor forms or analytics. Live processing, legal bases, recipients, transfers and retention remain under review.",
-            ),
-            (
-                "Your rights",
-                "For access, correction, restriction, deletion or complaints, contact compliance@busaralabs.com. You may also raise a complaint with the Office of the Data Protection Commissioner in Kenya.",
-            ),
-        ],
-        "/cookies",
-        "Cookie notice",
-    ),
-    "terms": (
-        "Website terms",
-        "Draft for review. This site describes Busara Labs and its areas of work.",
-        [
-            (
-                "Use and ownership",
-                "Use this information lawfully. Intellectual property remains with its respective owners.",
-            ),
-            (
-                "Limits",
-                "Descriptions are informational. They do not guarantee availability or form a service agreement. External websites have their own terms.",
-            ),
-        ],
-        "/disclaimer",
-        "Disclaimer",
-    ),
-    "cookies": (
-        "Cookie notice",
-        "This local public preview sets no cookies and loads no analytics or third-party fonts.",
-        [],
-        "/privacy",
-        "Privacy notice",
-    ),
-    "disclaimer": (
-        "Disclaimer",
-        "Product plans may change. No service level or launch date is promised.",
-        [],
-        "/terms",
-        "Website terms",
-    ),
-    "404": (
-        "Page not found",
-        "The address may have changed. Use the navigation to find a page.",
-        [],
-        "/",
-        "Return home",
-    ),
+    "": (copy.HEADLINE, copy.INTRO),
+    "about": ("About Busara Labs", copy.DESCRIPTION[0]),
+    "infrastructure": copy.INFRA[:2],
+    "solutions": ("Solutions", "Start with the task your organisation needs to support. Explore the requirements, limitations and current status of each service."),
+    "products": ("Products", "Two products in development explore how retailers work and how businesses coordinate across a market."),
+    "research": ("Research", "We study how people and organisations use technology, where existing systems fall short and which questions need closer investigation."),
+    "research/publications": ("Research publications", "Selected research findings, with the methods used, sample size and limitations of each study."),
+    "careers": ("Careers", "We value people who can explain a problem clearly, listen to those affected and take responsibility for the systems they design."),
+    "contact": ("Contact Busara Labs", "Choose the subject closest to your question. Online submissions are closed during this review."),
+    "doctrine": ("The Busara Doctrine", "Infrastructure for Trust. Explore the purpose, principles and method behind our work."),
+    "404": ("Page not found", "The address may have changed. Use the navigation to find a page."),
+    **{k:v[:2] for k,v in copy.LEGAL.items()},
+    **{"solutions/"+k:(v[0],v[2]) for k,v in copy.SERVICES.items()},
+    **{"products/"+k:(v[0],v[1]) for k,v in copy.PRODUCTS.items()},
 }
-redirects = {
-    "services": "solutions",
-    "work": "solutions",
-    "paamoja": "products",
-    "privacy-policy": "privacy",
-    "terms-of-service": "terms",
-    "cookie-policy": "cookies",
-    "index": "",
-}
+redirects = {"services":"solutions", "work":"solutions", "paamoja":"products/paamoja",
+             "research-journal":"research", "privacy-policy":"privacy", "terms-of-service":"terms",
+             "cookie-policy":"cookies", "index":""}
 
 
 def links(items, current):
     return "".join(
         f'<a href="/{p}" '
         + ('aria-current="page"' if current == p else "")
-        + f'>{p.title() or "Home"}</a>'
+        + f'>{p.replace("-", " ").title() or "Home"}</a>'
         for p in items
     )
 
@@ -244,195 +73,126 @@ def pattern(i):
     )
 
 
-topics = [
-    "Plan a hosting environment",
-    "Manage business systems",
-    "Connect business software",
-    "Set up a business identity",
-]
-summaries = [
-    "Plan the computing, storage and network resources your applications need.",
-    "Identify the systems that need maintenance, troubleshooting or day-to-day support.",
-    "Define a workflow, design an application or connect tools that need to share information.",
-    "Coordinate a domain name, DNS records and mailboxes for your organisation.",
-]
-answers = [
-    "Start with what the application handles, where information must stay and what happens if access is interrupted. Hosting regions, capacity and facilities depend on the provider.",
-    "Start with the devices and applications people rely on, who administers them and where work stops when something fails. Responsibilities, coverage and support hours require agreement.",
-    "Describe how information moves today and where the same task gets repeated. Access permissions, documentation and existing interfaces determine which connections are possible.",
-    "Start with ownership of the domain, who can change records and how many people need addresses. Registration, renewal and mailbox terms depend on suppliers.",
-]
+def feature(title, body, url, action, tag=""):
+    return f"""<section class="section wrap editorial"><div>{f'<small>{tag}</small>' if tag else ''}<h2>{title}</h2></div>
+    <div><p>{body}</p>{link(url,action)}</div></section>"""
 
 
-def service_content(detail=False):
-    cards = []
-    for i, (title, _) in enumerate(services):
-        action = (
-            link("/contact#business", "Business enquiries")
-            if detail
-            else link(f"/solutions#service{i}", topics[i])
-        )
-        extra = f"<p>{answers[i]}</p>" if detail else ""
-        cards.append(
-            f'<article id="service{i}">{icons(i)}<div><h3>{title}</h3><p>{summaries[i]}</p>{extra}{action}</div></article>'
-        )
-    lead = (
-        "<h2>Planning a project</h2>"
-        if detail
-        else "<div><small>Solutions</small><h2>What does your business need?</h2></div>"
-    )
-    return f'<section class="wrap section"><div class="intro">{lead}<p>Availability depends on the project and any suppliers involved. No service is currently listed as available to order.</p></div><div class="services {"detail" if detail else ""}">{"".join(cards)}</div></section>'
+def rows(heading, items, url, label):
+    parts = "".join(f'<div><h3>{title}</h3><p>{text}</p></div>' for title,text in items)
+    return f'<section class="section wrap editorial"><div><h2>{heading}</h2>{link(url,label)}</div><div class="lines">{parts}</div></section>'
 
 
-def product_content(detail=False):
-    cards = []
-    for i, (title, _) in enumerate(products):
-        slug = title.lower()
-        body = [
-            "Business operations software for retailers. Duka is being designed around the day-to-day work of running a retail business.",
-            "A digital economic infrastructure initiative exploring how people and businesses could coordinate across a market.",
-        ][i]
-        more = [
-            "The aim is for each retailer to control their operational data and configure the software around their business.",
-            "Any future registration of interest would be separate from this website. Joining a waitlist would not create an account or reserve access.",
-        ][i]
-        action = (
-            f"<p>{more}</p>" if detail else link("/products#" + slug, "About " + title)
-        )
-        cards.append(
-            f'<article id="{slug}">{pattern(i)}<div><span class="status">In development</span><h3>{title}</h3><p>{body}</p>{action}</div></article>'
-        )
-    heading = "Product profiles" if detail else "Products in development"
-    return f'<section class="products section wrap"><h2>{heading}</h2><div class="pair {"expanded" if detail else ""}">{"".join(cards)}</div></section>'
+def services():
+    cards = ""
+    for i,(slug,(title,status,question,context,*_)) in enumerate(copy.SERVICES.items()):
+        cards += f"""<article id="service{i}">{icons(i)}<div><small>{status}</small><h3>{title}</h3>
+        <p>{question}</p><p>{context}</p>{link('/solutions/'+slug,'Explore '+title.lower())}</div></article>"""
+    return f'<section class="wrap section"><div class="intro"><div><small>Solutions</small><h2>What does your business need?</h2></div><p>{copy.AVAILABILITY}</p></div><div class="services">{cards}</div></section>'
+
+
+def products():
+    cards = ""
+    for i,(slug,(title,tag,desc)) in enumerate(copy.PRODUCTS.items()):
+        cards += f"""<article id="{slug}">{pattern(i)}<div><span class="status">In development</span>
+        <h3>{title}</h3><p>{desc}</p>{link('/products/'+slug,'About '+title)}</div></article>"""
+    return f'<div class="neutral"><section class="products section wrap"><h2>Products in development</h2><div class="pair">{cards}</div></section></div>'
 
 
 def band(tag, title, desc):
     return f'<div class="band"><div class="wrap"><div><small>{tag}</small><h1>{title}</h1></div><p>{desc}</p></div></div>'
 
 
+def engagement():
+    return feature("Discuss a project", "Find the right channel for a project discussion or quotation request. Online business enquiries are currently closed.", "/contact", "Contact the company", "Enquiries")
+
+
 def home_content(desc, variant):
     return f"""<section class="hero"><div class="wrap split">
- <div class="pitch"><small>Busara Labs · Business technology</small>
+ <div class="pitch"><small>Busara Labs · Kenya</small>
  <h1>Building technology.<br><em>Enabling possibilities.</em></h1>
- <p>{desc}</p><div class="actions"><a class="button" href="/solutions">Explore solutions <span aria-hidden="true">→</span></a>{link('/contact','Contact us')}</div></div>
+ <p>{desc}</p><div class="actions"><a class="button" href="/infrastructure">Explore infrastructure <span aria-hidden="true">→</span></a>{link('/solutions','Explore solutions')}</div></div>
  {art(variant)}</div></section>
- {service_content()}<div class="neutral">{product_content()}</div>"""
+ {feature(copy.GEOGRAPHY[0],copy.DESCRIPTION[0],'/about','Learn about Busara Labs','Company')}
+ <div class="neutral">{feature(copy.INFRA[0],copy.INFRA[1],'/infrastructure','Explore infrastructure','Infrastructure')}</div>
+ {services()}{products()}
+ {feature('How we make decisions','Reliability, security and privacy matter throughout the life of a system. We consider who can use it, who maintains it and how it works with other tools.','/doctrine','Read the Doctrine','Principles')}
+ <div class="neutral">{feature('Research and participation','Explore our approach to voluntary studies and approved publications. There are currently no open studies.','/research','Explore research','Research')}</div>
+ {engagement()}"""
 
 
-def inside(p, title, desc, items, url, label):
-    if p == "doctrine":
+def inside(p, title, desc):
+    if p == 'doctrine':
         from doctrine import doctrine
-
         return doctrine()
-    if p == "about":
-        return (
-            band(
-                "Company",
-                title,
-                "Busara Infrastructure &amp; Technology Labs Ltd is a commercial technology company focused on business software, infrastructure and technical services.",
-            )
-            + f"""
-  <section class="section wrap editorial"><div><small>Our starting point</small><h2>Understand the work before designing the system.</h2></div><div><p>A request for software can point to a problem in how decisions are made. Before choosing a tool, we ask where the work breaks down, who deals with it and who has the authority to fix it.</p>{link('/doctrine','Read our Doctrine')}</div></section>
-  <div class="neutral"><section class="section wrap editorial"><div><h2>Business services</h2><p>A company may need to host an application, maintain its systems or connect existing tools. The scope starts with that company’s requirements.</p>{link('/solutions','Explore services')}</div><div><h2>Our own products</h2><p>Duka and Paamoja explore needs shared across businesses. Both are in development. Busara owns Duka and retains its core software and intellectual property.</p>{link('/products','Read the product profiles')}</div></section></div>"""
-        )
-    if p == "solutions":
-        return band(
-            "Services",
-            title,
-            "From hosting an application to connecting business systems, start with the work your organisation needs to support.",
-        ) + service_content(True)
-    if p == "products":
-        return band(
-            "Product development",
-            title,
-            "Busara Labs develops its own products alongside business services. Neither product is available for use yet.",
-        ) + product_content(True)
-    if p == "contact":
-        return (
-            band(
-                "Enquiries",
-                title,
-                "Online enquiries are closed. No details can be submitted here and no reply will be generated.",
-            )
-            + f"""<section class="section wrap"><div class="routes"><div id="business"><small>Business</small><h2>Project and service enquiries</h2><p>For organisations with a software, hosting or technical requirement.</p>{link('/solutions','Review the service areas')}</div><div id="supplier"><small>Suppliers</small><h2>Goods and services</h2><p>For suppliers offering goods or services to Busara Labs. Please do not send invoices, banking information or identification documents.</p>{link('/privacy','Read the privacy notice')}</div></div><aside><h2>Data protection</h2><p>For privacy rights and complaints, contact compliance@busaralabs.com. This address is reserved for data protection matters.</p></aside></section>"""
-        )
-    if p in ("careers", "research-journal"):
-        rows = "".join(f"<div><h3>{t}</h3><p>{d}</p></div>" for t, d in items)
-        return (
-            band("Areas of work" if p == "careers" else "Research", title, desc)
-            + f'<section class="wrap section editorial"><div><h2>{"Disciplines" if p=="careers" else "Research themes"}</h2>{link(url,label)}</div><div class="lines">{rows}</div></section>'
-        )
-    if p == "404":
-        return f'<div class="wrap section error"><small>404</small><h1>{title}</h1><p>{desc}</p>{link(url,label)}</div>'
-    if p == "cookies":
-        items = [
-            (
-                "Local interaction",
-                "Artwork motion and navigation respond in this browser. The site does not store the motion setting. Reloading resets it.",
-            ),
-            (
-                "Additional services",
-                "The preview has no marketing or analytics scripts. Hosting and delivery settings require a separate check before release.",
-            ),
-        ]
-    if p == "disclaimer":
-        items = [
-            (
-                "Service descriptions",
-                "Any project would require a separate agreement on scope, pricing and delivery.",
-            ),
-            (
-                "Product development",
-                "Descriptions of Duka and Paamoja explain their intended purpose. They are not offers of access.",
-            ),
-        ]
-    if p == "privacy":
-        items = [
-            (
-                "Business and supplier enquiries",
-                "The preview does not accept business or supplier submissions. It does not collect job applications or Paamoja waitlist details.",
-            ),
-            (
-                "Website interaction",
-                "The artwork responds locally to pointer, keyboard and touch input. This site sends no interaction analytics and saves no motion preference.",
-            ),
-            (
-                "Before publication",
-                "Live hosting, recipients, security logs, lawful bases, transfers and retention remain subject to verification.",
-            ),
-            items[1],
-        ]
-    return (
-        f'<div class="wrap section document"><nav aria-label="Legal documents">{links(legal,p)}</nav><article><small>Review draft</small><h1>{title}</h1><p>{desc}</p>'
-        + "".join(f"<h2>{t}</h2><p>{d}</p>" for t, d in items)
-        + link(url, label)
-        + "</article></div>"
-    )
+    if p in copy.LEGAL:
+        body = ''.join(f'<h2>{k}</h2><p>{v}</p>' for k,v in copy.LEGAL[p][2])
+        return f'<div class="wrap section document"><nav aria-label="Legal documents">{links(legal,p)}</nav><article><small>Review draft</small><h1>{title}</h1><p>{desc}</p>{body}</article></div>'
+    if p == 'about':
+        return (band('Company', title, desc) +
+                feature('Our purpose',copy.DESCRIPTION[1],'/doctrine','Read the Doctrine') +
+                '<div class="neutral">'+rows('Our direction',[('Vision',copy.VISION),('Mission',copy.MISSION),copy.GEOGRAPHY],'/infrastructure','Explore infrastructure')+'</div>'+
+                rows('Our responsibilities',copy.PRINCIPLES,'/solutions','Explore solutions')+
+                feature('Our areas of focus','Our work spans digital infrastructure, technology solutions and the development of our own products, Duka and Paamoja.','/products','Explore products'))
+    if p == 'infrastructure':
+        return (band('Infrastructure', title, desc) +
+                feature('What keeps a business connected?', 'A domain helps people find a business. Computing environments run its applications, and storage keeps records available. A change to any one of these can affect the others.', '/solutions','Explore solutions') +
+                '<div class="neutral">'+rows('Our areas of focus',[
+                    ('Cloud and hosting', 'The right environment depends on workload, connectivity, access controls and where information needs to stay.'),
+                    ('Computing and applications', 'Capacity needs can change with the number of users and the work each application performs. Planning for growth starts with understanding demand.'),
+                    ('Internet presence and resilience','Domain ownership, DNS configuration and recovery arrangements all affect whether customers can reach a business.'),
+                    ('Continuity and portability','Reliable operations depend on recovery plans, interoperable systems and the ability to move records between environments.')],'/research','Explore research participation')+'</div>'+
+                feature('Developing our capabilities',copy.INFRA[2]+' '+copy.AVAILABILITY,'/contact#infrastructure','Infrastructure enquiries'))
+    if p == 'solutions':
+        return band('Technology',title,desc)+services()+engagement()
+    if p.startswith('solutions/'):
+        _,status,_,context,customer,scope,limit = copy.SERVICES[p.split('/')[1]]
+        channel = 'infrastructure' if p.endswith('cloud-hosting') else 'business'
+        return (band('Solutions',title,desc)+rows('Who this is for', [
+            ('Business requirements',customer),('Scope',scope),('Limitations',limit)],'/solutions','All solutions')+
+            '<div class="neutral">'+feature(status,context,'/contact#'+channel,'Enquiry options','Service availability')+'</div>')
+    if p == 'products':
+        return band('Product development',title,desc)+products()
+    if p.startswith('products/'):
+        body = copy.PRODUCTS[p.split('/')[1]][2]
+        start = band('In development',title,desc)+feature('Product focus',body,'/products','All products')
+        if p.endswith('duka'):
+            return start+rows('Retail operations',[
+                ('Products and inventory','Keeping product details together with stock movements is a central design question for Duka.'),
+                ('Transactions and records','A retailer needs to understand how each sale affects stock and day-to-day business records. Duka is still being developed.')],'/contact#product','Product enquiries')
+        return start+feature('Expressing interest','Any registration of interest on Paamoja helps assess demand. It does not constitute a purchase, create an operational account or guarantee availability.','https://paamoja.com/','Visit Paamoja (external)')
+    if p == 'research':
+        return band('Research',title,desc)+rows('Taking part',[
+            ('Active studies','There are currently no studies open for participation.'),
+            ('Voluntary participation','Each open study will explain its purpose, the questions involved and how responses are handled before you choose whether to take part.'),
+            ('Our approach','We start by listening to people who encounter a problem. We then examine whether their experience is shared and where the evidence is limited.')],'/research/publications','Research publications')
+    if p == 'research/publications':
+        return band('Research',title,desc)+feature('Publication archive','There are no approved publications to display yet.','/research','Back to research')
+    if p == 'careers':
+        return band('Careers',title,desc)+rows('Areas of work',[
+            ('Infrastructure engineering','Consider how applications run, recover from interruptions and adapt to changing demand.'),
+            ('Software engineering','Design and test systems that people can understand and maintain.'),
+            ('Product development','Translate day-to-day business tasks into useful tools.'),
+            ('Research','Listen to participants, examine evidence and explain its limits.'),
+            ('Business operations','Connect customer requirements with planning and delivery.')],'/doctrine','Our working philosophy')+feature('Recruitment','We are not accepting applications. Please do not send a CV or personal details.','/about','About Busara Labs')
+    if p == 'contact':
+        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p></div>' for k,(t,v) in copy.CHANNELS.items())
+        return band('Enquiries',title,desc)+f'<div class="section wrap routes">{channels}<div><h2>Before sharing information</h2><p>Keep passwords, identity documents and financial details private.</p>{link("/privacy","Privacy notice")}</div></div>'
+    if p == '404':
+        return band('404',title,desc)+'<div class="wrap section">'+link('/','Return home')+'</div>'
+    raise ValueError('No approved template')
 
 
 def footer(p):
-    return f"""<div class="wrap section columns"><div><a href="/" class="brand"><img src="/busara-labs-mark-light.svg" width="48" height="48" alt="">Busara Labs</a><p>Busara Infrastructure &amp; Technology Labs Ltd</p></div>
+    return f"""<div class="wrap section columns"><div><a href="/" class="brand"><img src="/busara-labs-mark-light.svg" width="48" height="48" alt="">Busara Labs</a><p>{copy.LEGAL_NAME}</p></div>
  <nav aria-label="Company"><strong>Company</strong>{links(['about','doctrine','careers','contact'],p)}</nav>
- <nav aria-label="Services and products"><strong>Our work</strong>{links(['solutions','products'],p)}<a href="/products#duka">Duka</a><a href="/products#paamoja">Paamoja</a></nav>
+ <nav aria-label="Services and products"><strong>Our work</strong>{links(['infrastructure','solutions','products','research'],p)}<a href="/products/duka">Duka</a><a href="/products/paamoja">Paamoja</a></nav>
  <nav aria-label="Legal">{'<strong>Legal</strong>'}{links(legal,p)}</nav></div>"""
 
 
 def render(p, variant="B2"):
-    title, desc, items, url, label = pages.get(
-        p,
-        (
-            "Building technology. Enabling possibilities.",
-            "Explore cloud infrastructure, IT support and software options for your business. Duka and Paamoja are our own products in development.",
-            [],
-            None,
-            None,
-        ),
-    )
-    content = (
-        home_content(desc, variant)
-        if not p
-        else inside(p, title, desc, items, url, label)
-    )
+    title, desc = pages[p]
+    content = home_content(desc, variant) if not p else inside(p,title,desc)
     return (
         (root / "layout.html")
         .read_text()
@@ -468,8 +228,9 @@ def build(out, variant="B2"):
         + "\n"
         + (root / "doctrine.css").read_text()
     )
-    paths = ["", *pages]
+    paths = list(pages)
     for p in paths:
+        (out / p).parent.mkdir(exist_ok=True,parents=True)
         (out / ((p or "index") + ".html")).write_text(render(p, variant=variant))
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / "sitemap.xml").write_text(
@@ -477,7 +238,7 @@ def build(out, variant="B2"):
         + "".join(
             f"<url><loc>{base}/{p}</loc></url>"
             for p in paths
-            if p not in ["404", "research-journal"]
+            if p != "404"
         )
         + "</urlset>"
     )

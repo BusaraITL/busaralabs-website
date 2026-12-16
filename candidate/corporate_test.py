@@ -107,10 +107,12 @@ def scan(browser, blob, folder, axe):
                     b - a <= 1 for a, b in zip(state["titles"], state["titles"][1:])
                 )
             )
-            require(state["number"] == 6 and state["menu"] == (width <= 850))
+            require(state["number"] == 8 and state["menu"] == (width <= 850))
             if width > 850:
                 require(state["brand"] > state["nav"])
             for link in state["links"]:
+                if link == "https://paamoja.com/":
+                    continue
                 u = urlsplit(link)
                 name = (u.path[1:] or "index") + ".html"
                 require(u.netloc == "busara.invalid" and name in files)
@@ -121,7 +123,7 @@ def scan(browser, blob, folder, axe):
                 and slug in ("index", "doctrine", "products", "solutions")
             ):
                 p.screenshot(
-                    path=pics / f"{slug}-{width}.jpg",
+                    path=pics / f"{slug.replace('/', '-')}-{width}.jpg",
                     type="jpeg",
                     quality=83,
                     full_page=True,
@@ -138,7 +140,7 @@ def scan(browser, blob, folder, axe):
                 raise AssertionError(errors)
         ctx.close()
     print("requests", counts)
-    require(len(findings) == 26 and not any(i[2]["violations"] for i in findings))
+    require(len(findings) == 2 * len(PAGES) and not any(i[2]["violations"] for i in findings))
 
 
 if __name__ == "__main__":

@@ -161,3 +161,22 @@ small{font-size:.65rem}
  .node span{border-color:ButtonText;outline-color:CanvasText}
  .node[aria-expanded=true] span{border-color:Highlight;outline-color:Highlight}
 }
+
+/* Extended navigation and paper footer */
+footer{background:var(--paper);color:var(--navy);border-top:1px solid var(--rule);--focus:#0074b4}
+footer .columns nav a,footer .columns p{color:var(--muted)}
+footer .columns strong{color:var(--ochre)}
+footer img{background:var(--ink);border-radius:4px}
+.routes{row-gap:2.5rem}
+.routes>div{scroll-margin-block:2rem}
+.services small{margin-bottom:.55rem}
+@media(min-width:851px) and (max-width:1200px){
+ header .wrap{width:96%}
+ #primary{gap:1.2vw;font-size:.82rem}
+ #primary a:last-child{padding-inline:.65rem}
+ header .brand{font-size:1.35rem}
+ header .brand img{width:2.4rem}
+}
+@media(max-width:500px){
+ #primary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

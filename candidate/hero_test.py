@@ -262,7 +262,7 @@ def test_page(browser, files, variant, width, mode, pictures, report):
             page.locator('.core a[href^="/doctrine"]').count() >= 1,
             "Doctrine path missing",
         )
-        check(nav.locator("a").count() == 6, "primary links absent")
+        check(nav.locator("a").count() == 8, "primary links absent")
         check(
             page.locator("form,input,iframe,[style]").count() == 0,
             "intake, iframe or inline styling",

@@ -1,0 +1,57 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+import content
+from build import build, pages, render, redirects
+from release import capture, PAGES
+
+
+class PublicContent(unittest.TestCase):
+    def test_canonical(self):
+        self.assertEqual(set(PAGES), {slug or 'index' for slug in pages})
+        for route, expected in {
+            '': [content.INTRO, content.AVAILABILITY, content.HEADLINE],
+            'about': [*content.DESCRIPTION, content.VISION, content.MISSION, *content.GEOGRAPHY],
+            'infrastructure': content.INFRA
+        }.items():
+            page = render(route)
+            for paragraph in expected:
+                self.assertIn(paragraph, page)
+        self.assertEqual(redirects['research-journal'], 'research')
+        self.assertEqual(redirects['paamoja'], 'products/paamoja')
+
+    def test_availability(self):
+        self.assertEqual(set(content.PRODUCTS), {'duka', 'paamoja'})
+        for slug in content.PRODUCTS:
+            self.assertIn('In development', render('products/'+slug))
+        self.assertEqual(len(content.SERVICES), 4)
+        for slug, (_, status, _, explanation, *_) in content.SERVICES.items():
+            self.assertIn(status, ['In preparation','Planned','Market validation'])
+            for page in ('', 'solutions', 'solutions/'+slug):
+                self.assertIn(status, render(page))
+                self.assertIn(explanation, render(page))
+
+    def test_public_boundary(self):
+        for route in pages:
+            html = render(route)
+            for forbidden in ('<form','<iframe','<input','wholesale','reseller','api_token','sourceMappingURL'):
+                self.assertNotIn(forbidden.lower(), html.lower())
+        self.assertEqual(len(content.CHANNELS),7)
+        self.assertIn('no studies open',render('research'))
+        self.assertIn('no approved publications',render('research/publications'))
+
+    def test_nested_boundary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            public = Path(tmp).resolve()/'public'
+            build(public)
+            extra = public/'research'/'draft.html'
+            extra.touch()
+            with self.assertRaises(ValueError):
+                capture(public)
+            extra.unlink()
+            outside = public.parent/'outside'
+            (public/'research').rename(outside)
+            (public/'research').symlink_to(outside)
+            with self.assertRaises((ValueError, OSError)):
+                capture(public)
