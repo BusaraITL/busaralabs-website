@@ -85,11 +85,13 @@ def exercise(blob):
                 )
                 require(
                     page.locator("h1").count() == 1
-                    and page.locator("#primary a").count() == 6
+                    and page.locator("#primary a").count() == 8
                 )
                 for link in page.locator("a").evaluate_all(
                     "links=>links.map(a=>a.href)"
                 ):
+                    if link == "https://paamoja.com/":
+                        continue
                     target = urlsplit(link)
                     filename = (target.path[1:] or "index") + ".html"
                     require(target.netloc == "busara.invalid" and filename in files)

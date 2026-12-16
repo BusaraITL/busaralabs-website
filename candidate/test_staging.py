@@ -104,7 +104,7 @@ class Staging(unittest.TestCase):
                 self.assertEqual(cmd[1:3],['pages','deploy'])
                 self.assertEqual(cmd[-4:],['--branch','staging','--commit-hash',sha])
                 self.assertEqual(Path(cmd[3]),kwargs['cwd']/'public')
-                self.assertEqual({p.name for p in Path(cmd[3]).iterdir()},FILES)
+                self.assertEqual({p.relative_to(cmd[3]).as_posix() for p in Path(cmd[3]).rglob('*') if p.is_file()},FILES)
                 self.assertNotIn('GH_TOKEN',kwargs['env'])
             with patch('builtins.print'), patch.dict('os.environ',env), patch('urllib.request.urlopen',return_value=response), \
                     patch('subprocess.run',side_effect=inspect) as run:
