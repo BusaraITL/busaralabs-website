@@ -31,9 +31,9 @@ SERVICES = {
         "Identify critical systems, assess technical risks and define responsibilities for administration, configuration, maintenance and troubleshooting.",
         "Support hours, response times and system access would require a separate agreement."),
     "software-development": (
-        "Software development and integrations", "In preparation",
-        "Where does your team enter the same information twice or lose track of a task between systems?",
-        "External projects require individual assessment, technical capacity and agreement.",
+        "Software development and integrations", "Limited availability",
+        "What would you like to build, automate or connect?",
+        "We assess each external project individually. If we have the technical capacity to take it on, we prepare a separate quotation based on the scope and timeline. Work begins only after agreement.",
         "Teams working across disconnected systems may need a business application, a web interface or a way to share records between tools.",
         "Map the workflow, assess existing interfaces and identify opportunities for API integrations and automation.",
         "Our work on Duka and Paamoja is separate from client projects. Access rights and the capabilities of existing systems determine what can be connected."),
@@ -59,7 +59,7 @@ PRINCIPLES = [
 ]
 CHANNELS = {
     "general": ("General enquiries", "Questions about Busara Labs and its work."),
-    "business": ("Business and service enquiries", "Request a quotation or discuss a project, including the business problem and desired outcome."),
+    "business": ("Business and service enquiries", "Tell us which service interests you and what you want to achieve. We assess each project separately and send quotations directly to you."),
     "infrastructure": ("Infrastructure enquiries", "Hosting, migration, continuity and application environments."),
     "product": ("Product enquiries", "Questions about Duka or Paamoja. Product enquiries do not create an account or reserve access."),
     "partnership": ("Partnership enquiries", "Proposals for collaboration or joint research."),
@@ -69,7 +69,7 @@ CHANNELS = {
 LEGAL = {
     "privacy": ("Privacy Notice", "This notice covers the restricted review website.",
         [("Access to this site", "Cloudflare Pages delivers this website. Cloudflare Access uses your email address and a login code to control access. Web requests also carry network and browser information."),
-         ("Information you provide", "Cloud hosting and domain enquiry links open your email app. If you send a message, Busara Labs receives your email address and the details you include to assess and respond to your request. This site does not store the message. Website forms and surveys remain closed. Paamoja handles any expressions of interest on its own platform."),
+         ("Information you provide", "Service enquiry links open your email app. If you send a message, Busara Labs receives your email address and the details you include to assess and respond to your request. This site does not store the message. Website forms and surveys remain closed. Paamoja handles any expressions of interest on its own platform."),
          ("Your choices", "Artwork and menu interactions run in your browser. The site has no interaction analytics. Contact the company about access, correction, deletion or a complaint."),
          ("Review status", "Hosting logs, processor arrangements, transfers and retention periods require confirmation before general release.")]),
     "cookies": ("Cookie Notice", "The restricted preview uses Cloudflare Access to authenticate visitors.",
