@@ -15,7 +15,6 @@ pages = {
     "infrastructure": copy.INFRA[:2],
     "solutions": ("Solutions", "Start with the task your organisation needs to support. Explore the requirements, limitations and current status of each service."),
     "products": ("Products", "Two products in development explore how retailers work and how businesses coordinate across a market."),
-    "products/paamoja/waitlist": ("Paamoja waitlist", "Registration is not open yet."),
     "research": ("Research", "We study how people and organisations use technology, where existing systems fall short and which questions need closer investigation."),
     "research/publications": ("Research publications", "Selected research findings, with the methods used, sample size and limitations of each study."),
     "careers": ("Careers", "We value people who can explain a problem clearly, listen to those affected and take responsibility for the systems they design."),
@@ -94,7 +93,6 @@ def services():
 
 def profile(route, title, tagline):
     slug = route.split('/')[1]
-    waitlist = route.endswith('/waitlist')
     if slug == 'duka':
         action, url = 'Ask about Duka', '/contact#product'
         detail = rows('A day in the shop', [
@@ -106,20 +104,16 @@ def profile(route, title, tagline):
     else:
         # Inline the repository mark without changing the geometry.
         art = (root.parent / 'assets/images/logo/paamoja-mark.svg').read_text()
-        if waitlist:
-            action, url = 'Visit Paamoja (external)', 'https://paamoja.com/'
-            detail = feature('What joining will mean',
-                'Joining the waitlist will help the team understand demand. It will not create an account, take a payment or guarantee access to Paamoja.',
-                '/products/paamoja', 'Back to Paamoja')
-        else:
-            action, url = 'View the waitlist', '/products/paamoja/waitlist'
-            detail = rows('One order, three perspectives', [
-                ('The buyer', 'What can I buy, and how will it reach me?'),
-                ('The merchant', 'Is the item in stock, and when can it leave the shop?'),
-                ('The courier', 'Where do I collect the order, and who is expecting it?')
-            ], '/products', 'All products')
-    description = ('Paamoja will manage expressions of interest on its own website. Visit Paamoja for updates on when registration opens.' if waitlist else copy.PRODUCTS[slug][2])
-    status = 'Waitlist' if waitlist else 'In development'
+        action, url = 'Waitlist information on Paamoja.com', 'https://paamoja.com/waitlist'
+        detail = rows('One order, three perspectives', [
+            ('The buyer', 'What can I buy, and how will it reach me?'),
+            ('The merchant', 'Is the item in stock, and when can it leave the shop?'),
+            ('The courier', 'Where do I collect the order, and who is expecting it?')
+        ], '/products', 'All products')
+    description = copy.PRODUCTS[slug][2]
+    if slug == 'paamoja':
+        description += ' Joining the waitlist is an expression of interest. It does not create an account, involve payment or guarantee access.'
+    status = 'In development'
     return f"""<section class="profile {slug}"><div class="wrap section profile-grid">
     <div><span class="status">{status}</span><h1>{title}</h1>
     <p class="promise">{tagline}</p><p>{description}</p>

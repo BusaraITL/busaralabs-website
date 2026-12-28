@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, io, os, re, stat, zipfile
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-PAGES = "index about doctrine solutions products careers contact privacy terms cookies disclaimer infrastructure solutions/cloud-hosting solutions/managed-it solutions/software-development solutions/domains-email products/duka products/paamoja products/paamoja/waitlist research research/publications data-protection 404".split()
+PAGES = "index about doctrine solutions products careers contact privacy terms cookies disclaimer infrastructure solutions/cloud-hosting solutions/managed-it solutions/software-development solutions/domains-email products/duka products/paamoja research research/publications data-protection 404".split()
 FILES = frozenset(
     [p + ".html" for p in PAGES]
     + "style.css nav.js core.js busara-labs-mark-light.svg FontNotices.txt PlusJakartaSans-SemiBold.woff2 DMSerifDisplay-Regular.woff2 PlusJakartaSans-Medium.woff2 robots.txt sitemap.xml _headers _redirects".split()

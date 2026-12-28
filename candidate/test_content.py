@@ -22,10 +22,10 @@ class PublicContent(unittest.TestCase):
         self.assertEqual(redirects['paamoja'], 'products/paamoja')
 
     def test_waitlist(self):
-        self.assertIn('href="/products/paamoja/waitlist"', render("products/paamoja"))
-        page = render("products/paamoja/waitlist")
-        self.assertIn("Registration is not open yet.", page)
-        self.assertIn('href="https://paamoja.com/"', page)
+        page = render("products/paamoja")
+        self.assertNotIn("products/paamoja/waitlist", pages)
+        self.assertIn('href="https://paamoja.com/waitlist"', page)
+        self.assertIn("expression of interest", page)
         self.assertNotIn("<form", page)
 
     def test_availability(self):

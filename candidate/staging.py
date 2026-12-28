@@ -18,7 +18,7 @@ PROJECT = 'busaralabs-website'
 REPO = 'BusaraITL/busaralabs-website'
 REF = 'refs/heads/staging'
 # Pin the reviewed website independently of any workflow-only merge commit.
-B2 = '4cdb3d2a66b0adaf332be43319b6b8a6f2dc641ffca9ba263af5e7749dcbb78b'
+B2 = 'a439b586eadc906e84abf09837b710e89cb2f119197b331ab8dcf37f76402f24'
 
 
 def document(blob, sha):

@@ -90,7 +90,7 @@ def exercise(blob):
                 for link in page.locator("a").evaluate_all(
                     "links=>links.map(a=>a.href)"
                 ):
-                    if link == "https://paamoja.com/":
+                    if link == "https://paamoja.com/waitlist":
                         continue
                     target = urlsplit(link)
                     filename = (target.path[1:] or "index") + ".html"
