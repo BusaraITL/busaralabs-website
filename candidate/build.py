@@ -15,6 +15,7 @@ pages = {
     "infrastructure": copy.INFRA[:2],
     "solutions": ("Solutions", "Start with the task your organisation needs to support. Explore the requirements, limitations and current status of each service."),
     "products": ("Products", "Two products in development explore how retailers work and how businesses coordinate across a market."),
+    "products/paamoja/waitlist": ("Paamoja waitlist", "Registration is not open yet."),
     "research": ("Research", "We study how people and organisations use technology, where existing systems fall short and which questions need closer investigation."),
     "research/publications": ("Research publications", "Selected research findings, with the methods used, sample size and limitations of each study."),
     "careers": ("Careers", "We value people who can explain a problem clearly, listen to those affected and take responsibility for the systems they design."),
@@ -91,6 +92,41 @@ def services():
     return f'<section class="wrap section"><div class="intro"><div><small>Solutions</small><h2>What does your business need?</h2></div><p>{copy.AVAILABILITY}</p></div><div class="services">{cards}</div></section>'
 
 
+def profile(route, title, tagline):
+    slug = route.split('/')[1]
+    waitlist = route.endswith('/waitlist')
+    if slug == 'duka':
+        action, url = 'Ask about Duka', '/contact#product'
+        detail = rows('A day in the shop', [
+            ('Stock arrives', 'When a delivery comes in, which products arrived and how many units are ready to sell?'),
+            ('A customer buys an item', 'A sale changes two records at once. The retailer needs a record of the transaction and an accurate count of what remains.'),
+            ('The shop closes', 'At closing time, the day’s transactions and the stock on hand should tell the same story.')
+        ], '/products', 'All products')
+        art = pattern(0)
+    else:
+        # Inline the repository mark without changing the geometry.
+        art = (root.parent / 'assets/images/logo/paamoja-mark.svg').read_text()
+        if waitlist:
+            action, url = 'Visit Paamoja (external)', 'https://paamoja.com/'
+            detail = feature('What joining will mean',
+                'Joining the waitlist will help the team understand demand. It will not create an account, take a payment or guarantee access to Paamoja.',
+                '/products/paamoja', 'Back to Paamoja')
+        else:
+            action, url = 'View the waitlist', '/products/paamoja/waitlist'
+            detail = rows('One order, three perspectives', [
+                ('The buyer', 'What can I buy, and how will it reach me?'),
+                ('The merchant', 'Is the item in stock, and when can it leave the shop?'),
+                ('The courier', 'Where do I collect the order, and who is expecting it?')
+            ], '/products', 'All products')
+    description = ('Paamoja will manage expressions of interest on its own website. Visit Paamoja for updates on when registration opens.' if waitlist else copy.PRODUCTS[slug][2])
+    status = 'Waitlist' if waitlist else 'In development'
+    return f"""<section class="profile {slug}"><div class="wrap section profile-grid">
+    <div><span class="status">{status}</span><h1>{title}</h1>
+    <p class="promise">{tagline}</p><p>{description}</p>
+    <a class="button" href="{url}">{action} <span aria-hidden="true">→</span></a></div>
+    <div class="product-art" aria-hidden="true">{art}</div></div></section>{detail}"""
+
+
 def products():
     cards = ""
     for i,(slug,(title,tag,desc)) in enumerate(copy.PRODUCTS.items()):
@@ -154,13 +190,7 @@ def inside(p, title, desc):
     if p == 'products':
         return band('Product development',title,desc)+products()
     if p.startswith('products/'):
-        body = copy.PRODUCTS[p.split('/')[1]][2]
-        start = band('In development',title,desc)+feature('Product focus',body,'/products','All products')
-        if p.endswith('duka'):
-            return start+rows('Retail operations',[
-                ('Products and inventory','Keeping product details together with stock movements is a central design question for Duka.'),
-                ('Transactions and records','A retailer needs to understand how each sale affects stock and day-to-day business records. Duka is still being developed.')],'/contact#product','Product enquiries')
-        return start+feature('Expressing interest','Any registration of interest on Paamoja helps assess demand. It does not constitute a purchase, create an operational account or guarantee availability.','https://paamoja.com/','Visit Paamoja (external)')
+        return profile(p, title, desc)
     if p == 'research':
         return band('Research',title,desc)+rows('Taking part',[
             ('Active studies','There are currently no studies open for participation.'),
