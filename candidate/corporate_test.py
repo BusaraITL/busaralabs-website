@@ -85,6 +85,9 @@ def scan(browser, blob, folder, axe):
             res = p.goto(origin + "/" + ("" if slug == "index" else slug))
             require(res.status == (404 if slug == "404" else 200))
             p.evaluate("document.fonts.ready")
+            require(p.locator(".brand").all_text_contents() == ["Busara Labs"] * 2)
+            require(p.locator(".brand img").evaluate_all("els=>els.length===2 && els.every(i=>i.naturalWidth && i.src.endsWith('/busara-labs-mark-light.svg'))"))
+            require("Busara Infrastructure and Technology Labs Limited" in p.locator("footer").inner_text())
             state = p.evaluate("""()=>({
    fit:document.documentElement.scrollWidth<=innerWidth,
    forbidden:document.querySelectorAll('form,iframe,input,[style],script:not([src])').length,

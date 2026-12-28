@@ -1,3 +1,4 @@
+import updates
 from core import art, node_css
 from pathlib import Path
 from html import escape
@@ -223,9 +224,10 @@ def footer(p):
  <nav aria-label="Legal">{'<strong>Legal</strong>'}{links(legal,p)}</nav></div>"""
 
 
-def render(p, variant="B2"):
+def render(p, variant="B2", sections=None):
     title, desc = pages[p]
     content = home_content(desc, variant) if not p else inside(p,title,desc)
+    content += updates.section(p, sections or {})
     return (
         (root / "layout.html")
         .read_text()
@@ -262,9 +264,10 @@ def build(out, variant="B2"):
         + (root / "doctrine.css").read_text()
     )
     paths = list(pages)
+    sections = updates.read_updates()
     for p in paths:
         (out / p).parent.mkdir(exist_ok=True,parents=True)
-        (out / ((p or "index") + ".html")).write_text(render(p, variant=variant))
+        (out / ((p or "index") + ".html")).write_text(render(p, variant=variant, sections=sections))
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / "sitemap.xml").write_text(
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

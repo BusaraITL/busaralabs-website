@@ -83,3 +83,26 @@ class PublicContent(unittest.TestCase):
             (public/'research').symlink_to(outside)
             with self.assertRaises((ValueError, OSError)):
                 capture(public)
+
+class Editorial(unittest.TestCase):
+    def test_signed_text_only(self):
+        from unittest.mock import patch
+        import updates, json
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.exceptions import InvalidSignature
+        key = Ed25519PrivateKey.generate()
+        with tempfile.TemporaryDirectory() as d, patch.object(updates,"PUBLIC_KEY",key.public_key().public_bytes_raw()):
+            path = Path(d)/"updates.json"
+            def sign(sections):
+                sig = key.sign(b"busara/editorial/v1\0"+json.dumps(sections,sort_keys=True,separators=(",",":")).encode())
+                path.write_text(json.dumps(dict(sections=sections,signature=sig.hex())))
+            sign({"about":"<script>test</script>"})
+            sections = updates.read_updates(path)
+            self.assertIn("&lt;script&gt;test",render("about",sections=sections))
+            self.assertNotIn("&lt;script&gt;test",render("careers",sections=sections))
+            path.write_text(path.read_text().replace("test","changed"))
+            with self.assertRaises(InvalidSignature):
+                updates.read_updates(path)
+            sign({"privacy":"text"})
+            with self.assertRaises(ValueError):
+                updates.read_updates(path)
