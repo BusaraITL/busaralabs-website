@@ -46,8 +46,8 @@ SERVICES = {
         "Domain availability, renewal terms and mailbox features require confirmation before any commitment."),
 }
 PRODUCTS = {
-    "duka": ("Duka", "Technology for retail business operations.",
-             "Duka is a business operations platform being developed to support retailers in managing products, inventory, transactions and operational records."),
+    "duka": ("Duka", "Stock and sales at the shop counter.",
+             "We’re building Duka so shopkeepers can record deliveries and sales, then check how much of each product should be left on the shelf."),
     "paamoja": ("Paamoja", "One roof, infinite possibilities.",
                 "Paamoja is a digital ecosystem being developed to support interconnected economic activities across commerce, business operations, logistics and related services."),
 }

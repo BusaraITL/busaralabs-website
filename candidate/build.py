@@ -105,12 +105,12 @@ def profile(route, title, tagline):
     slug = route.split('/')[1]
     if slug == 'duka':
         action, url = 'Ask about Duka', '/contact#product'
-        detail = rows('A day in the shop', [
-            ('Stock arrives', 'When a delivery comes in, which products arrived and how many units are ready to sell?'),
-            ('A customer buys an item', 'A sale changes two records at once. The retailer needs a record of the transaction and an accurate count of what remains.'),
-            ('The shop closes', 'At closing time, the day’s transactions and the stock on hand should tell the same story.')
+        detail = rows('Counting stock at closing time', [
+            ('On the shelf', 'A shopkeeper starts the day with 12 two-kilo packets of maize flour. A delivery brings another 24 of the same size.'),
+            ('At the counter', 'By closing time, the shopkeeper has sold 19 packets. The day’s records say there should be 17 left.'),
+            ('One packet short', 'There are 16 on the shelf. Was a sale missed, a packet damaged or the delivery short? These are the everyday questions behind Duka.')
         ], '/products', 'All products')
-        art = pattern(0)
+        art = duka_mark()
     else:
         # Inline the repository mark without changing the geometry.
         art = (root.parent / 'assets/images/logo/paamoja-mark.svg').read_text()
@@ -131,10 +131,14 @@ def profile(route, title, tagline):
     <div class="product-art" aria-hidden="true">{art}</div></div></section>{detail}"""
 
 
+def duka_mark():
+    return (root.parent / "assets/images/logo/duka-concept.svg").read_text()
+
+
 def products():
     cards = ""
     for i,(slug,(title,tag,desc)) in enumerate(copy.PRODUCTS.items()):
-        cards += f"""<article id="{slug}">{pattern(i)}<div><span class="status">In development</span>
+        cards += f"""<article id="{slug}">{duka_mark() if slug == 'duka' else pattern(i)}<div><span class="status">In development</span>
         <h3>{title}</h3><p>{desc}</p>{link('/products/'+slug,'About '+title)}</div></article>"""
     return f'<div class="neutral"><section class="products section wrap"><h2>Products in development</h2><div class="pair">{cards}</div></section></div>'
 

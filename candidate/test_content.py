@@ -8,6 +8,12 @@ from release import capture, PAGES
 
 
 class PublicContent(unittest.TestCase):
+    def test_duka_identity(self):
+        for route in ("", "products", "products/duka"):
+            self.assertEqual(render(route).count('class="duka-mark"'), 1)
+        self.assertNotIn("duka-mark", render("products/paamoja"))
+        self.assertIn('href="/contact#product"', render("products/duka"))
+
     def test_canonical(self):
         self.assertEqual(set(PAGES), {slug or 'index' for slug in pages})
         for route, expected in {
