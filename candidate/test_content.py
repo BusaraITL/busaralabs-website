@@ -34,7 +34,7 @@ class PublicContent(unittest.TestCase):
             self.assertIn('In development', render('products/'+slug))
         self.assertEqual(len(content.SERVICES), 4)
         for slug, (_, status, _, explanation, *_) in content.SERVICES.items():
-            self.assertIn(status, ['Limited availability','Planned','Market validation'])
+            self.assertIn(status, ['Limited availability','Available','Market validation'])
             for page in ('', 'solutions', 'solutions/'+slug):
                 self.assertIn(status, render(page))
                 self.assertIn(explanation, render(page))
@@ -45,14 +45,15 @@ class PublicContent(unittest.TestCase):
             self.assertNotRegex(html, r"(?i)(?:KES|KSh|USD|[$€£])\s*[0-9]")
             if route.startswith("solutions/") or route == "contact":
                 quote = "mailto:hello@busaralabs.com?subject=Quotation%20request"
-                self.assertEqual(quote in html, route != "solutions/managed-it")
+                self.assertIn(quote, html)
                 self.assertIn("mailto:hello@busaralabs.com?subject=Requirements%20discussion", html)
                 self.assertIn("does not place an order", html)
                 if route == "solutions/software-development":
                     self.assertIn("Limited availability", html)
                     self.assertIn("separate quotation", html)
                 elif route == "solutions/managed-it":
-                    self.assertIn("Planned", html)
+                    self.assertIn("Available", html)
+                    self.assertIn("once you accept the quotation", html)
                 elif route != "contact":
                     self.assertIn("Market validation", html)
             else:

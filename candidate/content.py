@@ -24,12 +24,12 @@ SERVICES = {
         "Review the current environment, estimate computing and storage needs, identify dependencies and plan provisioning, migration and configuration.",
         "Capacity, hosting location, cost and migration windows depend on the workload and require confirmation."),
     "managed-it": (
-        "Managed IT and technical services", "Planned",
+        "Managed IT and technical services", "Available",
         "Which systems need regular attention, and who takes responsibility when something goes wrong?",
-        "We are planning this service. An enquiry does not establish support cover.",
+        "Contact us to discuss your systems and the support you need. We prepare an individual quotation based on the agreed scope. Work begins once you accept the quotation.",
         "Teams that rely on shared devices and applications need a clear record of who maintains them and how faults are handled.",
         "Identify critical systems, assess technical risks and define responsibilities for administration, configuration, maintenance and troubleshooting.",
-        "Support hours, response times and system access would require a separate agreement."),
+        "Support hours, response times and system access require a separate agreement."),
     "software-development": (
         "Software development and integrations", "Limited availability",
         "What would you like to build, automate or connect?",
