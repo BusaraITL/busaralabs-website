@@ -18,7 +18,7 @@ pages = {
     "research": ("Research", "We study how people and organisations use technology, where existing systems fall short and which questions need closer investigation."),
     "research/publications": ("Research publications", "Selected research findings, with the methods used, sample size and limitations of each study."),
     "careers": ("Careers", "We value people who can explain a problem clearly, listen to those affected and take responsibility for the systems they design."),
-    "contact": ("Contact Busara Labs", "You can request a cloud hosting or domain quotation by email. Choose the topic that best describes your needs."),
+    "contact": ("Contact Busara Labs", "Individuals and organisations can email us about any service. Choose the topic that best describes your needs."),
     "doctrine": ("The Busara Doctrine", "Infrastructure for Trust. Explore the purpose, principles and method behind our work."),
     "404": ("Page not found", "The address may have changed. Use the navigation to find a page."),
     **{k:v[:2] for k,v in copy.LEGAL.items()},
@@ -83,12 +83,13 @@ def rows(heading, items, url, label):
     return f'<section class="section wrap editorial"><div><h2>{heading}</h2>{link(url,label)}</div><div class="lines">{parts}</div></section>'
 
 
-def enquiry_actions():
-    return """<div class="enquiry-actions">
-    <a class="button" href="mailto:hello@busaralabs.com?subject=Quotation%20request">Request a quotation</a>
-    <a class="textlink" href="mailto:hello@busaralabs.com?subject=Requirements%20discussion">Discuss requirements</a>
-    </div><p>These links open your email app. You can also write to hello@busaralabs.com. Include a brief description and your preferred timeline. Please leave out passwords and payment details.</p>
-    <p>We assess each request before confirming whether we can quote. An enquiry does not place an order or reserve a domain.</p>"""
+def enquiry_actions(planned=False):
+    quote = '' if planned else '<a class="button" href="mailto:hello@busaralabs.com?subject=Quotation%20request">Request a quotation</a>'
+    discussion = 'button' if planned else 'textlink'
+    return f"""<div class="enquiry-actions">{quote}
+    <a class="{discussion}" href="mailto:hello@busaralabs.com?subject=Requirements%20discussion">Discuss requirements</a>
+    </div><p>You can also email hello@busaralabs.com directly. Describe what you need and your preferred timeline. Please leave out passwords and payment details.</p>
+    <p>An enquiry does not place an order or commit either party to a service.</p>"""
 
 
 def services():
@@ -96,7 +97,7 @@ def services():
     for i,(slug,(title,status,question,context,*_)) in enumerate(copy.SERVICES.items()):
         cards += f"""<article id="service{i}">{icons(i)}<div><small>{status}</small><h3>{title}</h3>
         <p>{question}</p><p>{context}</p>{link('/solutions/'+slug,'Explore '+title.lower())}</div></article>"""
-    return f'<section class="wrap section"><div class="intro"><div><small>Solutions</small><h2>What does your business need?</h2></div><p>{copy.AVAILABILITY}</p></div><div class="services">{cards}</div></section>'
+    return f'<section class="wrap section"><div class="intro"><div><small>Solutions</small><h2>What do you need?</h2></div><p>{copy.AVAILABILITY}</p></div><div class="services">{cards}</div></section>'
 
 
 def profile(route, title, tagline):
@@ -142,7 +143,7 @@ def band(tag, title, desc):
 
 
 def engagement():
-    return feature("Discuss a project", "Planning a website launch, a hosting migration or a new domain? Tell us what you need and when. We can discuss your requirements before you request a quotation.", "/contact#business", "Explore enquiry options", "Enquiries")
+    return feature("Discuss a project", "Whether you are asking for yourself or for a company, tell us what you need and when. We can discuss your requirements and assess your project for an individual quotation.", "/contact#business", "Explore enquiry options", "Enquiries")
 
 
 def home_content(desc, variant):
@@ -185,10 +186,7 @@ def inside(p, title, desc):
         return band('Technology',title,desc)+services()+engagement()
     if p.startswith('solutions/'):
         _,status,_,context,customer,scope,limit = copy.SERVICES[p.split('/')[1]]
-        channel = 'infrastructure' if p.endswith('cloud-hosting') else 'business'
-        availability = feature(status,context,'/contact#'+channel,'Enquiry options','Service availability')
-        if p in ('solutions/cloud-hosting', 'solutions/domains-email'):
-            availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions()}</div></section>'
+        availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions(planned=status == "Planned")}</div></section>'
         return (band('Solutions',title,desc)+rows('Who this is for', [
             ('Business requirements',customer),('Scope',scope),('Limitations',limit)],'/solutions','All solutions')+
             '<div class="neutral">'+availability+'</div>')
