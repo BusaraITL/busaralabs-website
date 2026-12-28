@@ -18,7 +18,7 @@ pages = {
     "research": ("Research", "We study how people and organisations use technology, where existing systems fall short and which questions need closer investigation."),
     "research/publications": ("Research publications", "Selected research findings, with the methods used, sample size and limitations of each study."),
     "careers": ("Careers", "We value people who can explain a problem clearly, listen to those affected and take responsibility for the systems they design."),
-    "contact": ("Contact Busara Labs", "Choose the subject closest to your question. Online submissions are closed during this review."),
+    "contact": ("Contact Busara Labs", "You can request a cloud hosting or domain quotation by email. Choose the topic that best describes your needs."),
     "doctrine": ("The Busara Doctrine", "Infrastructure for Trust. Explore the purpose, principles and method behind our work."),
     "404": ("Page not found", "The address may have changed. Use the navigation to find a page."),
     **{k:v[:2] for k,v in copy.LEGAL.items()},
@@ -83,6 +83,14 @@ def rows(heading, items, url, label):
     return f'<section class="section wrap editorial"><div><h2>{heading}</h2>{link(url,label)}</div><div class="lines">{parts}</div></section>'
 
 
+def enquiry_actions():
+    return """<div class="enquiry-actions">
+    <a class="button" href="mailto:hello@busaralabs.com?subject=Quotation%20request">Request a quotation</a>
+    <a class="textlink" href="mailto:hello@busaralabs.com?subject=Requirements%20discussion">Discuss requirements</a>
+    </div><p>These links open your email app. You can also write to hello@busaralabs.com. Include a brief description and your preferred timeline. Please leave out passwords and payment details.</p>
+    <p>We assess each request before confirming whether we can quote. An enquiry does not place an order or reserve a domain.</p>"""
+
+
 def services():
     cards = ""
     for i,(slug,(title,status,question,context,*_)) in enumerate(copy.SERVICES.items()):
@@ -134,7 +142,7 @@ def band(tag, title, desc):
 
 
 def engagement():
-    return feature("Discuss a project", "Find the right channel for a project discussion or quotation request. Online business enquiries are currently closed.", "/contact", "Contact the company", "Enquiries")
+    return feature("Discuss a project", "Planning a website launch, a hosting migration or a new domain? Tell us what you need and when. We can discuss your requirements before you request a quotation.", "/contact#business", "Explore enquiry options", "Enquiries")
 
 
 def home_content(desc, variant):
@@ -178,9 +186,12 @@ def inside(p, title, desc):
     if p.startswith('solutions/'):
         _,status,_,context,customer,scope,limit = copy.SERVICES[p.split('/')[1]]
         channel = 'infrastructure' if p.endswith('cloud-hosting') else 'business'
+        availability = feature(status,context,'/contact#'+channel,'Enquiry options','Service availability')
+        if p in ('solutions/cloud-hosting', 'solutions/domains-email'):
+            availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions()}</div></section>'
         return (band('Solutions',title,desc)+rows('Who this is for', [
             ('Business requirements',customer),('Scope',scope),('Limitations',limit)],'/solutions','All solutions')+
-            '<div class="neutral">'+feature(status,context,'/contact#'+channel,'Enquiry options','Service availability')+'</div>')
+            '<div class="neutral">'+availability+'</div>')
     if p == 'products':
         return band('Product development',title,desc)+products()
     if p.startswith('products/'):
@@ -200,7 +211,7 @@ def inside(p, title, desc):
             ('Research','Listen to participants, examine evidence and explain its limits.'),
             ('Business operations','Connect customer requirements with planning and delivery.')],'/doctrine','Our working philosophy')+feature('Recruitment','We are not accepting applications. Please do not send a CV or personal details.','/about','About Busara Labs')
     if p == 'contact':
-        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p></div>' for k,(t,v) in copy.CHANNELS.items())
+        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p>{enquiry_actions() if k == "business" else ""}</div>' for k,(t,v) in copy.CHANNELS.items())
         return band('Enquiries',title,desc)+f'<div class="section wrap routes">{channels}<div><h2>Before sharing information</h2><p>Keep passwords, identity documents and financial details private.</p>{link("/privacy","Privacy notice")}</div></div>'
     if p == '404':
         return band('404',title,desc)+'<div class="wrap section">'+link('/','Return home')+'</div>'

@@ -19,7 +19,7 @@ SERVICES = {
     "cloud-hosting": (
         "Cloud hosting and infrastructure", "Market validation",
         "Where should your website or application run, and how would you move it without interrupting work?",
-        "We are assessing hosting needs. There are no packages available to order.",
+        "We are assessing demand for cloud hosting. You can request a quotation or discuss your requirements. Hosting packages are not yet available to order.",
         "Businesses launching a site or moving an application need to understand traffic, storage, data location and recovery requirements.",
         "Review the current environment, estimate computing and storage needs, identify dependencies and plan provisioning, migration and configuration.",
         "Capacity, hosting location, cost and migration windows depend on the workload and require confirmation."),
@@ -40,7 +40,7 @@ SERVICES = {
     "domains-email": (
         "Domains and business email", "Market validation",
         "Who controls your web address, manages renewals and keeps email working when you change providers?",
-        "We are assessing demand for domain and email services. Registration and mailbox orders are closed.",
+        "We are assessing demand for domains and business email. You can request a domain quotation or discuss your requirements. Domain registration and mailbox orders remain closed.",
         "Organisations establishing a digital presence need to keep control of their domain, website records and email addresses.",
         "Identify registration requirements, domain ownership, DNS records, mailbox needs and related technical configuration.",
         "Domain availability, renewal terms and mailbox features require confirmation before any commitment."),
@@ -69,7 +69,7 @@ CHANNELS = {
 LEGAL = {
     "privacy": ("Privacy Notice", "This notice covers the restricted review website.",
         [("Access to this site", "Cloudflare Pages delivers this website. Cloudflare Access uses your email address and a login code to control access. Web requests also carry network and browser information."),
-         ("Information you provide", "Business and supplier forms, surveys and recruitment intake are closed. Paamoja handles any expressions of interest on its own platform."),
+         ("Information you provide", "Cloud hosting and domain enquiry links open your email app. If you send a message, Busara Labs receives your email address and the details you include to assess and respond to your request. This site does not store the message. Website forms and surveys remain closed. Paamoja handles any expressions of interest on its own platform."),
          ("Your choices", "Artwork and menu interactions run in your browser. The site has no interaction analytics. Contact the company about access, correction, deletion or a complaint."),
          ("Review status", "Hosting logs, processor arrangements, transfers and retention periods require confirmation before general release.")]),
     "cookies": ("Cookie Notice", "The restricted preview uses Cloudflare Access to authenticate visitors.",

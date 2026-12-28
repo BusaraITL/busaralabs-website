@@ -39,6 +39,19 @@ class PublicContent(unittest.TestCase):
                 self.assertIn(status, render(page))
                 self.assertIn(explanation, render(page))
 
+    def test_quotation_scope(self):
+        for route in pages:
+            html = render(route)
+            if route in ("solutions/cloud-hosting", "solutions/domains-email", "contact"):
+                self.assertIn("mailto:hello@busaralabs.com?subject=Quotation%20request", html)
+                self.assertIn("mailto:hello@busaralabs.com?subject=Requirements%20discussion", html)
+                self.assertIn("does not place an order", html)
+                if route != "contact":
+                    self.assertIn("Market validation", html)
+            else:
+                self.assertNotIn("mailto:", html)
+            self.assertNotIn("Online business enquiries are currently closed", html)
+
     def test_public_boundary(self):
         for route in pages:
             html = render(route)

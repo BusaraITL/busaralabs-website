@@ -111,7 +111,7 @@ def scan(browser, blob, folder, axe):
             if width > 850:
                 require(state["brand"] > state["nav"])
             for link in state["links"]:
-                if link == "https://paamoja.com/waitlist":
+                if link in ("https://paamoja.com/waitlist", "mailto:hello@busaralabs.com?subject=Quotation%20request", "mailto:hello@busaralabs.com?subject=Requirements%20discussion"):
                     continue
                 u = urlsplit(link)
                 name = (u.path[1:] or "index") + ".html"
