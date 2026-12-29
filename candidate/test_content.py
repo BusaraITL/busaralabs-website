@@ -50,9 +50,9 @@ class PublicContent(unittest.TestCase):
             html = render(route)
             self.assertNotRegex(html, r"(?i)(?:KES|KSh|USD|[$€£])\s*[0-9]")
             if route.startswith("solutions/") or route == "contact":
-                quote = "mailto:hello@busaralabs.com?subject=Quotation%20request"
+                quote = "mailto:sales@busaralabs.com?subject=Quotation%20request"
                 self.assertIn(quote, html)
-                self.assertIn("mailto:hello@busaralabs.com?subject=Requirements%20discussion", html)
+                self.assertIn("mailto:sales@busaralabs.com?subject=Requirements%20discussion", html)
                 self.assertIn("does not place an order", html)
                 if route == "solutions/software-development":
                     self.assertIn("Limited availability", html)
@@ -127,12 +127,19 @@ class MailRoutes(unittest.TestCase):
                 self.assertEqual(list(params), ['subject'])
                 subject, = params['subject']
                 self.assertTrue(subject.isprintable())
-                expected = 'compliance' if subject == 'Data protection enquiry' else 'hello'
+                if subject == 'Data protection enquiry':
+                    expected = 'compliance'
+                elif subject == 'Infrastructure enquiry' or subject.startswith(('Quotation request - ', 'Requirements discussion - ')):
+                    expected = 'sales'
+                else:
+                    expected = 'hello'
                 self.assertEqual(url.path, expected + '@busaralabs.com')
                 if service:
                     self.assertTrue(subject.endswith(' - ' + content.SERVICES[route.split('/')[1]][0]))
         for key in content.CHANNELS:
             section = render('contact').split('id="'+key+'"',1)[1].split('</div>',1)[0]
-            self.assertIn('mailto:' + ('compliance' if key=='data-protection' else 'hello') + '@busaralabs.com', section)
+            mailbox = {'business': 'sales', 'infrastructure': 'sales',
+                       'data-protection': 'compliance'}.get(key, 'hello')
+            self.assertIn('mailto:' + mailbox + '@busaralabs.com', section)
             if key=='data-protection':
                 self.assertNotIn('hello@', section)

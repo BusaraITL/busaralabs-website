@@ -3,7 +3,7 @@ from urllib.parse import quote
 from content import SERVICES
 
 GENERAL = "hello@busaralabs.com"
-COMMERCIAL = GENERAL
+COMMERCIAL = "sales@busaralabs.com"
 PRIVACY = "compliance@busaralabs.com"
 CHANNELS = {
     "general": (GENERAL, "General enquiry"),
