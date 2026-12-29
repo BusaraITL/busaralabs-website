@@ -2,6 +2,7 @@
 import csv, io, json, re, sys, zipfile, mimetypes
 from pathlib import Path
 from urllib.parse import urlsplit
+from review_tools import chromium_path
 from playwright.sync_api import sync_playwright
 from corporate_test import verify
 from release import PAGES
@@ -24,7 +25,7 @@ def serve(r):
     r.fulfill(body=files[name],content_type=mimetypes.guess_type(name)[0])
 
 with sync_playwright() as api, (root/'contrast.csv').open('w') as f:
-    browser = api.chromium.launch(executable_path='/usr/bin/chromium')
+    browser = api.chromium.launch(executable_path=chromium_path())
     page = browser.new_page()
     page.route('**/*',serve)
     writer = csv.writer(f)

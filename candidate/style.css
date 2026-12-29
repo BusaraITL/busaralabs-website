@@ -182,8 +182,8 @@ footer img{background:var(--ink);border-radius:4px}
 }
 
 /* Product colours stay local to profiles and catalogue entries. */
-.duka,#duka{--accent:#87efca;--surface:#073d38}
-.paamoja,#paamoja{--accent:#ffbf00;--surface:#1c1b1b}
+.duka,#duka{--accent:#addbff;--surface:#092d50}
+.paamoja,#paamoja{--accent:var(--gold);--surface:var(--navy)}
 .profile,.pair #duka,.pair #paamoja{background:var(--surface);color:#fff}
 .pair article :is(.status,.textlink),.profile :is(.status,.promise){color:var(--accent)}
 .pair .print,.profile .print{stroke:var(--accent)}
@@ -204,3 +204,8 @@ footer img{background:var(--ink);border-radius:4px}
 .enquiry-actions{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:center;margin:1.5rem 0}
 .enquiry-actions~p{margin-top:1rem;overflow-wrap:anywhere}
 .editorial .enquiry-actions .textlink,.routes .enquiry-actions .textlink{margin:0}
+.duka .product-art .duka-mark{width:61%;max-width:19rem}
+#duka .duka-mark{position:absolute;right:6%;top:1.65rem;width:clamp(3rem,5.6vw,5rem)}
+@media(max-width:720px){.duka .product-art .duka-mark{width:100%}}
+@media(max-width:440px){#duka .duka-mark{position:static;margin-bottom:1rem}}
+.routes a[href^="mailto:"]{max-width:100%;overflow-wrap:anywhere}

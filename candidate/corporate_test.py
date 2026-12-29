@@ -3,7 +3,9 @@
 import sys, io, json, zipfile, mimetypes, subprocess
 from urllib.parse import urlsplit
 from pathlib import Path
+from review_tools import chromium_path, axe_source
 from playwright.sync_api import sync_playwright
+from enquiry_mail import allowed
 from release import PAGES, handoff, digest, require
 from hero_test import WIDTHS
 
@@ -85,6 +87,9 @@ def scan(browser, blob, folder, axe):
             res = p.goto(origin + "/" + ("" if slug == "index" else slug))
             require(res.status == (404 if slug == "404" else 200))
             p.evaluate("document.fonts.ready")
+            require(p.locator(".brand").all_text_contents() == ["Busara Labs"] * 2)
+            require(p.locator(".brand img").evaluate_all("els=>els.length===2 && els.every(i=>i.naturalWidth && i.src.endsWith('/busara-labs-mark-light.svg'))"))
+            require("Busara Infrastructure and Technology Labs Limited" in p.locator("footer").inner_text())
             state = p.evaluate("""()=>({
    fit:document.documentElement.scrollWidth<=innerWidth,
    forbidden:document.querySelectorAll('form,iframe,input,[style],script:not([src])').length,
@@ -111,7 +116,7 @@ def scan(browser, blob, folder, axe):
             if width > 850:
                 require(state["brand"] > state["nav"])
             for link in state["links"]:
-                if link in ("https://paamoja.com/waitlist", "mailto:hello@busaralabs.com?subject=Quotation%20request", "mailto:hello@busaralabs.com?subject=Requirements%20discussion"):
+                if link == "https://paamoja.com/waitlist" or link in allowed(slug):
                     continue
                 u = urlsplit(link)
                 name = (u.path[1:] or "index") + ".html"
@@ -144,9 +149,13 @@ def scan(browser, blob, folder, axe):
 
 
 if __name__ == "__main__":
+    if sys.argv[3:] == ["--paired"]:
+        WIDTHS = (360, 1440)
+    elif sys.argv[3:]:
+        raise SystemExit("Only --paired is supported")
     out = Path(sys.argv[1])
     with sync_playwright() as api:
         browser = api.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=chromium_path(), args=["--no-sandbox"]
         )
-        scan(browser, verify(out / "B2"), out, Path(sys.argv[2]).read_text())
+        scan(browser, verify(out / "B2"), out, axe_source(sys.argv[2]))

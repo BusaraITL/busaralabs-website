@@ -1,3 +1,5 @@
+import enquiry_mail as mail
+import updates
 from core import art, node_css
 from pathlib import Path
 from html import escape
@@ -83,12 +85,20 @@ def rows(heading, items, url, label):
     return f'<section class="section wrap editorial"><div><h2>{heading}</h2>{link(url,label)}</div><div class="lines">{parts}</div></section>'
 
 
-def enquiry_actions(planned=False):
-    quote = '' if planned else '<a class="button" href="mailto:hello@busaralabs.com?subject=Quotation%20request">Request a quotation</a>'
+def channel_link(key):
+    if key == "business":
+        return enquiry_actions()
+    address, subject = mail.CHANNELS[key]
+    return f'<a class="textlink" aria-label="{subject} via {address}" href="{mail.destination(address, subject)}">{address}</a>'
+
+
+def enquiry_actions(service=None, planned=False):
+    quotation, discussion_url = mail.commercial_links(service)
+    quote = '' if planned else f'<a class="button" href="{quotation}">Request a quotation</a>'
     discussion = 'button' if planned else 'textlink'
     return f"""<div class="enquiry-actions">{quote}
-    <a class="{discussion}" href="mailto:hello@busaralabs.com?subject=Requirements%20discussion">Discuss requirements</a>
-    </div><p>You can also email hello@busaralabs.com directly. Describe what you need and your preferred timeline. Please leave out passwords and payment details.</p>
+    <a class="{discussion}" href="{discussion_url}">Discuss requirements</a>
+    </div><p>You can also email {mail.COMMERCIAL} directly. Describe what you need and your preferred timeline. Please leave out passwords and payment details.</p>
     <p>An enquiry does not place an order or commit either party to a service.</p>"""
 
 
@@ -104,12 +114,12 @@ def profile(route, title, tagline):
     slug = route.split('/')[1]
     if slug == 'duka':
         action, url = 'Ask about Duka', '/contact#product'
-        detail = rows('A day in the shop', [
-            ('Stock arrives', 'When a delivery comes in, which products arrived and how many units are ready to sell?'),
-            ('A customer buys an item', 'A sale changes two records at once. The retailer needs a record of the transaction and an accurate count of what remains.'),
-            ('The shop closes', 'At closing time, the day’s transactions and the stock on hand should tell the same story.')
+        detail = rows('Counting stock at closing time', [
+            ('On the shelf', 'A shopkeeper starts the day with 12 two-kilo packets of maize flour. A delivery brings another 24 of the same size.'),
+            ('At the counter', 'By closing time, the shopkeeper has sold 19 packets. The day’s records say there should be 17 left.'),
+            ('One packet short', 'There are 16 on the shelf. Was a sale missed, a packet damaged or the delivery short? These are the everyday questions behind Duka.')
         ], '/products', 'All products')
-        art = pattern(0)
+        art = duka_mark()
     else:
         # Inline the repository mark without changing the geometry.
         art = (root.parent / 'assets/images/logo/paamoja-mark.svg').read_text()
@@ -130,10 +140,14 @@ def profile(route, title, tagline):
     <div class="product-art" aria-hidden="true">{art}</div></div></section>{detail}"""
 
 
+def duka_mark():
+    return (root.parent / "assets/images/logo/duka-concept.svg").read_text()
+
+
 def products():
     cards = ""
     for i,(slug,(title,tag,desc)) in enumerate(copy.PRODUCTS.items()):
-        cards += f"""<article id="{slug}">{pattern(i)}<div><span class="status">In development</span>
+        cards += f"""<article id="{slug}">{duka_mark() if slug == 'duka' else pattern(i)}<div><span class="status">In development</span>
         <h3>{title}</h3><p>{desc}</p>{link('/products/'+slug,'About '+title)}</div></article>"""
     return f'<div class="neutral"><section class="products section wrap"><h2>Products in development</h2><div class="pair">{cards}</div></section></div>'
 
@@ -166,6 +180,9 @@ def inside(p, title, desc):
         return doctrine()
     if p in copy.LEGAL:
         body = ''.join(f'<h2>{k}</h2><p>{v}</p>' for k,v in copy.LEGAL[p][2])
+        if p == 'data-protection':
+            target = mail.destination(*mail.CHANNELS[p])
+            body = body.replace(mail.PRIVACY, f'<a href="{target}">{mail.PRIVACY}</a>')
         return f'<div class="wrap section document"><nav aria-label="Legal documents">{links(legal,p)}</nav><article><small>Review draft</small><h1>{title}</h1><p>{desc}</p>{body}</article></div>'
     if p == 'about':
         return (band('Company', title, desc) +
@@ -186,7 +203,7 @@ def inside(p, title, desc):
         return band('Technology',title,desc)+services()+engagement()
     if p.startswith('solutions/'):
         _,status,_,context,customer,scope,limit = copy.SERVICES[p.split('/')[1]]
-        availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions(planned=status == "Planned")}</div></section>'
+        availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions(p.split("/")[1], planned=status == "Planned")}</div></section>'
         return (band('Solutions',title,desc)+rows('Who this is for', [
             ('Business requirements',customer),('Scope',scope),('Limitations',limit)],'/solutions','All solutions')+
             '<div class="neutral">'+availability+'</div>')
@@ -209,7 +226,7 @@ def inside(p, title, desc):
             ('Research','Listen to participants, examine evidence and explain its limits.'),
             ('Business operations','Connect customer requirements with planning and delivery.')],'/doctrine','Our working philosophy')+feature('Recruitment','We are not accepting applications. Please do not send a CV or personal details.','/about','About Busara Labs')
     if p == 'contact':
-        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p>{enquiry_actions() if k == "business" else ""}</div>' for k,(t,v) in copy.CHANNELS.items())
+        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p>{channel_link(k)}</div>' for k,(t,v) in copy.CHANNELS.items())
         return band('Enquiries',title,desc)+f'<div class="section wrap routes">{channels}<div><h2>Before sharing information</h2><p>Keep passwords, identity documents and financial details private.</p>{link("/privacy","Privacy notice")}</div></div>'
     if p == '404':
         return band('404',title,desc)+'<div class="wrap section">'+link('/','Return home')+'</div>'
@@ -223,9 +240,10 @@ def footer(p):
  <nav aria-label="Legal">{'<strong>Legal</strong>'}{links(legal,p)}</nav></div>"""
 
 
-def render(p, variant="B2"):
+def render(p, variant="B2", sections=None):
     title, desc = pages[p]
     content = home_content(desc, variant) if not p else inside(p,title,desc)
+    content += updates.section(p, sections or {})
     return (
         (root / "layout.html")
         .read_text()
@@ -262,9 +280,10 @@ def build(out, variant="B2"):
         + (root / "doctrine.css").read_text()
     )
     paths = list(pages)
+    sections = updates.read_updates()
     for p in paths:
         (out / p).parent.mkdir(exist_ok=True,parents=True)
-        (out / ((p or "index") + ".html")).write_text(render(p, variant=variant))
+        (out / ((p or "index") + ".html")).write_text(render(p, variant=variant, sections=sections))
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / "sitemap.xml").write_text(
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
