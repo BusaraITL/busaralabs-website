@@ -3,7 +3,9 @@
 import sys, io, json, zipfile, mimetypes, subprocess
 from urllib.parse import urlsplit
 from pathlib import Path
+from review_tools import chromium_path, axe_source
 from playwright.sync_api import sync_playwright
+from enquiry_mail import allowed
 from release import PAGES, handoff, digest, require
 from hero_test import WIDTHS
 
@@ -85,6 +87,9 @@ def scan(browser, blob, folder, axe):
             res = p.goto(origin + "/" + ("" if slug == "index" else slug))
             require(res.status == (404 if slug == "404" else 200))
             p.evaluate("document.fonts.ready")
+            require(p.locator(".brand").all_text_contents() == ["Busara Labs"] * 2)
+            require(p.locator(".brand img").evaluate_all("els=>els.length===2 && els.every(i=>i.naturalWidth && i.src.endsWith('/busara-labs-mark-light.svg'))"))
+            require("Busara Infrastructure and Technology Labs Limited" in p.locator("footer").inner_text())
             state = p.evaluate("""()=>({
    fit:document.documentElement.scrollWidth<=innerWidth,
    forbidden:document.querySelectorAll('form,iframe,input,[style],script:not([src])').length,
@@ -107,10 +112,12 @@ def scan(browser, blob, folder, axe):
                     b - a <= 1 for a, b in zip(state["titles"], state["titles"][1:])
                 )
             )
-            require(state["number"] == 6 and state["menu"] == (width <= 850))
+            require(state["number"] == 8 and state["menu"] == (width <= 850))
             if width > 850:
                 require(state["brand"] > state["nav"])
             for link in state["links"]:
+                if link == "https://paamoja.com/waitlist" or link in allowed(slug):
+                    continue
                 u = urlsplit(link)
                 name = (u.path[1:] or "index") + ".html"
                 require(u.netloc == "busara.invalid" and name in files)
@@ -121,7 +128,7 @@ def scan(browser, blob, folder, axe):
                 and slug in ("index", "doctrine", "products", "solutions")
             ):
                 p.screenshot(
-                    path=pics / f"{slug}-{width}.jpg",
+                    path=pics / f"{slug.replace('/', '-')}-{width}.jpg",
                     type="jpeg",
                     quality=83,
                     full_page=True,
@@ -138,13 +145,17 @@ def scan(browser, blob, folder, axe):
                 raise AssertionError(errors)
         ctx.close()
     print("requests", counts)
-    require(len(findings) == 26 and not any(i[2]["violations"] for i in findings))
+    require(len(findings) == 2 * len(PAGES) and not any(i[2]["violations"] for i in findings))
 
 
 if __name__ == "__main__":
+    if sys.argv[3:] == ["--paired"]:
+        WIDTHS = (360, 1440)
+    elif sys.argv[3:]:
+        raise SystemExit("Only --paired is supported")
     out = Path(sys.argv[1])
     with sync_playwright() as api:
         browser = api.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=chromium_path(), args=["--no-sandbox"]
         )
-        scan(browser, verify(out / "B2"), out, Path(sys.argv[2]).read_text())
+        scan(browser, verify(out / "B2"), out, axe_source(sys.argv[2]))

@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, io, os, re, stat, zipfile
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-PAGES = "index about doctrine solutions products careers contact privacy terms cookies disclaimer research-journal 404".split()
+PAGES = "index about doctrine solutions products careers contact privacy terms cookies disclaimer infrastructure solutions/cloud-hosting solutions/managed-it solutions/software-development solutions/domains-email products/duka products/paamoja research research/publications data-protection 404".split()
 FILES = frozenset(
     [p + ".html" for p in PAGES]
     + "style.css nav.js core.js busara-labs-mark-light.svg FontNotices.txt PlusJakartaSans-SemiBold.woff2 DMSerifDisplay-Regular.woff2 PlusJakartaSans-Medium.woff2 robots.txt sitemap.xml _headers _redirects".split()
@@ -27,23 +27,31 @@ def capture(path):
         and path.resolve(strict=True) == path
         and path.name == "public"
     )
-    directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     files = {}
-    try:
-        require(set(os.listdir(directory)) == FILES)
-        for name in sorted(FILES):
-            fd = os.open(
-                name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory
-            )
-            with os.fdopen(fd, "rb") as stream:
+
+    def walk(directory, prefix):
+        expected = {key[len(prefix):].split('/')[0] for key in FILES if key.startswith(prefix)}
+        require(set(os.listdir(directory)) == expected)
+        for leaf in sorted(expected):
+            name = prefix + leaf
+            flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+            if name not in FILES:
+                child = os.open(leaf, flags | os.O_DIRECTORY, dir_fd=directory)
+                try:
+                    walk(child, name + '/')
+                finally:
+                    os.close(child)
+                continue
+            fd = os.open(leaf, flags, dir_fd=directory)
+            with os.fdopen(fd, 'rb') as stream:
                 info = os.fstat(fd)
-                require(
-                    stat.S_ISREG(info.st_mode)
-                    and info.st_nlink == 1
-                    and info.st_size <= 2000000
-                )
+                require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_size <= 2000000)
                 files[name] = stream.read(2000001)
                 require(len(files[name]) == info.st_size)
+
+    directory = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        walk(directory, '')
     finally:
         os.close(directory)
     return files

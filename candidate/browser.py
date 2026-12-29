@@ -3,7 +3,9 @@
 from pathlib import Path
 import sys, io, zipfile, json, mimetypes
 from urllib.parse import urlsplit
+from review_tools import chromium_path
 from playwright.sync_api import sync_playwright
+from enquiry_mail import allowed
 from release import handoff, PAGES, require
 
 
@@ -18,7 +20,7 @@ def exercise(blob):
     counts = {}
     with sync_playwright() as api:
         browser = api.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=chromium_path(), args=["--no-sandbox"]
         )
         print("Chromium", browser.version)
         for width, height in [(1440, 960), (360, 800), (320, 720)]:
@@ -85,11 +87,13 @@ def exercise(blob):
                 )
                 require(
                     page.locator("h1").count() == 1
-                    and page.locator("#primary a").count() == 6
+                    and page.locator("#primary a").count() == 8
                 )
                 for link in page.locator("a").evaluate_all(
                     "links=>links.map(a=>a.href)"
                 ):
+                    if link == "https://paamoja.com/waitlist" or link in allowed(slug):
+                        continue
                     target = urlsplit(link)
                     filename = (target.path[1:] or "index") + ".html"
                     require(target.netloc == "busara.invalid" and filename in files)

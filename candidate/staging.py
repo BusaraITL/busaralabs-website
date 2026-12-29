@@ -18,7 +18,7 @@ PROJECT = 'busaralabs-website'
 REPO = 'BusaraITL/busaralabs-website'
 REF = 'refs/heads/staging'
 # Pin the reviewed website independently of any workflow-only merge commit.
-B2 = 'b236fde4f357335aa18ee61063f382058e24fc72fcb6830126d2daa7c72e712c'
+B2 = '3001d973a02ca63d5f394988b984e7134b8021b32109b85c1df9f69519403f73'
 
 
 def document(blob, sha):
@@ -220,6 +220,7 @@ def unpack(blob, folder):
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         require(z.namelist() == sorted(FILES))
         for name in FILES:
+            (folder / name).parent.mkdir(exist_ok=True)
             (folder / name).write_bytes(z.read(name))
     require(package(capture(folder)) == blob)
 
