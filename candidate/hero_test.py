@@ -15,6 +15,7 @@ import time
 import traceback
 from urllib.parse import urlsplit
 from zipfile import ZipFile
+from review_tools import chromium_path
 from playwright.sync_api import sync_playwright
 
 ORIGIN = "https://busara.invalid"
@@ -550,7 +551,7 @@ def run(folder):
     pictures.mkdir(exist_ok=True)
     with sync_playwright() as pw, (folder / "hero-results.jsonl").open("w") as log:
         browser = pw.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=chromium_path(), args=["--no-sandbox"]
         )
         print("Chromium", browser.version, flush=True)
         failed = 0

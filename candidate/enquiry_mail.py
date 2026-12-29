@@ -28,6 +28,8 @@ def commercial_links(service=None):
 
 
 def allowed(route):
+    if route == "data-protection":
+        return {destination(*CHANNELS[route])}
     if route == "contact":
         return {destination(*pair) for pair in CHANNELS.values()} | set(commercial_links())
     if route.startswith("solutions/"):

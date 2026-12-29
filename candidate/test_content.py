@@ -50,9 +50,21 @@ class PublicContent(unittest.TestCase):
             html = render(route)
             self.assertNotRegex(html, r"(?i)(?:KES|KSh|USD|[$€£])\s*[0-9]")
             if route.startswith("solutions/") or route == "contact":
-                quote = "mailto:sales@busaralabs.com?subject=Quotation%20request"
-                self.assertIn(quote, html)
-                self.assertIn("mailto:sales@busaralabs.com?subject=Requirements%20discussion", html)
+                from urllib.parse import quote
+                import re
+                topics = {
+                    "contact": "Business services",
+                    "solutions/cloud-hosting": "Cloud hosting and infrastructure",
+                    "solutions/managed-it": "Managed IT and technical services",
+                    "solutions/software-development": "Software development and integrations",
+                    "solutions/domains-email": "Domains and business email",
+                }
+                expected = ["mailto:sales@busaralabs.com?subject=" + quote(
+                    action + " - " + topics[route], safe="")
+                    for action in ("Quotation request", "Requirements discussion")]
+                if route == "contact":
+                    expected.append("mailto:sales@busaralabs.com?subject=Infrastructure%20enquiry")
+                self.assertCountEqual(re.findall(r'href="(mailto:sales@[^"]+)"', html), expected)
                 self.assertIn("does not place an order", html)
                 if route == "solutions/software-development":
                     self.assertIn("Limited availability", html)
@@ -62,6 +74,8 @@ class PublicContent(unittest.TestCase):
                     self.assertIn("once you accept the quotation", html)
                 elif route != "contact":
                     self.assertIn("Market validation", html)
+            elif route == "data-protection":
+                self.assertIn('<a href="mailto:compliance@busaralabs.com?subject=Data%20protection%20enquiry">compliance@busaralabs.com</a>', html)
             else:
                 self.assertNotIn("mailto:", html)
             self.assertNotIn("Online business enquiries are currently closed", html)
@@ -120,7 +134,7 @@ class MailRoutes(unittest.TestCase):
         for route in pages:
             links = re.findall(r'href="(mailto:[^"]+)"', render(route))
             service = route.startswith('solutions/')
-            self.assertEqual(len(links), 8 if route == 'contact' else 2 if service else 0)
+            self.assertEqual(len(links), 8 if route == 'contact' else 2 if service else int(route == "data-protection"))
             for link in links:
                 url = urlsplit(link)
                 params = parse_qs(url.query, strict_parsing=True)

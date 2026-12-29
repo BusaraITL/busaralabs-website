@@ -180,6 +180,9 @@ def inside(p, title, desc):
         return doctrine()
     if p in copy.LEGAL:
         body = ''.join(f'<h2>{k}</h2><p>{v}</p>' for k,v in copy.LEGAL[p][2])
+        if p == 'data-protection':
+            target = mail.destination(*mail.CHANNELS[p])
+            body = body.replace(mail.PRIVACY, f'<a href="{target}">{mail.PRIVACY}</a>')
         return f'<div class="wrap section document"><nav aria-label="Legal documents">{links(legal,p)}</nav><article><small>Review draft</small><h1>{title}</h1><p>{desc}</p>{body}</article></div>'
     if p == 'about':
         return (band('Company', title, desc) +

@@ -3,6 +3,7 @@
 import sys, io, json, zipfile, mimetypes, subprocess
 from urllib.parse import urlsplit
 from pathlib import Path
+from review_tools import chromium_path, axe_source
 from playwright.sync_api import sync_playwright
 from enquiry_mail import allowed
 from release import PAGES, handoff, digest, require
@@ -148,9 +149,13 @@ def scan(browser, blob, folder, axe):
 
 
 if __name__ == "__main__":
+    if sys.argv[3:] == ["--paired"]:
+        WIDTHS = (360, 1440)
+    elif sys.argv[3:]:
+        raise SystemExit("Only --paired is supported")
     out = Path(sys.argv[1])
     with sync_playwright() as api:
         browser = api.chromium.launch(
-            executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+            executable_path=chromium_path(), args=["--no-sandbox"]
         )
-        scan(browser, verify(out / "B2"), out, Path(sys.argv[2]).read_text())
+        scan(browser, verify(out / "B2"), out, axe_source(sys.argv[2]))
