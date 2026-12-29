@@ -64,12 +64,12 @@ CHANNELS = {
     "product": ("Product enquiries", "Questions about Duka or Paamoja. Product enquiries do not create an account or reserve access."),
     "partnership": ("Partnership enquiries", "Proposals for collaboration or joint research."),
     "supplier": ("Supplier enquiries", "Goods and services relevant to the company. Please keep invoices and banking information out of general correspondence."),
-    "data-protection": ("Data protection enquiries", "For rights requests and privacy complaints, contact compliance@busaralabs.com. Please do not include identity documents in your initial message."),
+    "data-protection": ("Data protection enquiries", "Use this address for rights requests and privacy complaints. Please leave identity documents out of your first email."),
 }
 LEGAL = {
     "privacy": ("Privacy Notice", "This notice covers the restricted review website.",
         [("Access to this site", "Cloudflare Pages delivers this website. Cloudflare Access uses your email address and a login code to control access. Web requests also carry network and browser information."),
-         ("Information you provide", "Service enquiry links open your email app. If you send a message, Busara Labs receives your email address and the details you include to assess and respond to your request. This site does not store the message. Website forms and surveys remain closed. Paamoja handles any expressions of interest on its own platform."),
+         ("Information you provide", "Enquiry links open your email app. If you send a message, Busara Labs receives your email address and the details you include to assess and respond to your request. This site does not store the message. Website forms and surveys remain closed. Paamoja handles any expressions of interest on its own platform."),
          ("Your choices", "Artwork and menu interactions run in your browser. The site has no interaction analytics. Contact the company about access, correction, deletion or a complaint."),
          ("Review status", "Hosting logs, processor arrangements, transfers and retention periods require confirmation before general release.")]),
     "cookies": ("Cookie Notice", "The restricted preview uses Cloudflare Access to authenticate visitors.",

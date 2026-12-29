@@ -4,6 +4,7 @@ from pathlib import Path
 import sys, io, zipfile, json, mimetypes
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
+from enquiry_mail import allowed
 from release import handoff, PAGES, require
 
 
@@ -90,7 +91,7 @@ def exercise(blob):
                 for link in page.locator("a").evaluate_all(
                     "links=>links.map(a=>a.href)"
                 ):
-                    if link in ("https://paamoja.com/waitlist", "mailto:hello@busaralabs.com?subject=Quotation%20request", "mailto:hello@busaralabs.com?subject=Requirements%20discussion"):
+                    if link == "https://paamoja.com/waitlist" or link in allowed(slug):
                         continue
                     target = urlsplit(link)
                     filename = (target.path[1:] or "index") + ".html"

@@ -1,3 +1,4 @@
+import enquiry_mail as mail
 import updates
 from core import art, node_css
 from pathlib import Path
@@ -84,12 +85,20 @@ def rows(heading, items, url, label):
     return f'<section class="section wrap editorial"><div><h2>{heading}</h2>{link(url,label)}</div><div class="lines">{parts}</div></section>'
 
 
-def enquiry_actions(planned=False):
-    quote = '' if planned else '<a class="button" href="mailto:hello@busaralabs.com?subject=Quotation%20request">Request a quotation</a>'
+def channel_link(key):
+    if key == "business":
+        return enquiry_actions()
+    address, subject = mail.CHANNELS[key]
+    return f'<a class="textlink" aria-label="{subject} via {address}" href="{mail.destination(address, subject)}">{address}</a>'
+
+
+def enquiry_actions(service=None, planned=False):
+    quotation, discussion_url = mail.commercial_links(service)
+    quote = '' if planned else f'<a class="button" href="{quotation}">Request a quotation</a>'
     discussion = 'button' if planned else 'textlink'
     return f"""<div class="enquiry-actions">{quote}
-    <a class="{discussion}" href="mailto:hello@busaralabs.com?subject=Requirements%20discussion">Discuss requirements</a>
-    </div><p>You can also email hello@busaralabs.com directly. Describe what you need and your preferred timeline. Please leave out passwords and payment details.</p>
+    <a class="{discussion}" href="{discussion_url}">Discuss requirements</a>
+    </div><p>You can also email {mail.COMMERCIAL} directly. Describe what you need and your preferred timeline. Please leave out passwords and payment details.</p>
     <p>An enquiry does not place an order or commit either party to a service.</p>"""
 
 
@@ -191,7 +200,7 @@ def inside(p, title, desc):
         return band('Technology',title,desc)+services()+engagement()
     if p.startswith('solutions/'):
         _,status,_,context,customer,scope,limit = copy.SERVICES[p.split('/')[1]]
-        availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions(planned=status == "Planned")}</div></section>'
+        availability = f'<section class="section wrap editorial"><div><small>Service availability</small><h2>{status}</h2></div><div><p>{context}</p>{enquiry_actions(p.split("/")[1], planned=status == "Planned")}</div></section>'
         return (band('Solutions',title,desc)+rows('Who this is for', [
             ('Business requirements',customer),('Scope',scope),('Limitations',limit)],'/solutions','All solutions')+
             '<div class="neutral">'+availability+'</div>')
@@ -214,7 +223,7 @@ def inside(p, title, desc):
             ('Research','Listen to participants, examine evidence and explain its limits.'),
             ('Business operations','Connect customer requirements with planning and delivery.')],'/doctrine','Our working philosophy')+feature('Recruitment','We are not accepting applications. Please do not send a CV or personal details.','/about','About Busara Labs')
     if p == 'contact':
-        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p>{enquiry_actions() if k == "business" else ""}</div>' for k,(t,v) in copy.CHANNELS.items())
+        channels = ''.join(f'<div id="{k}"><h2>{t}</h2><p>{v}</p>{channel_link(k)}</div>' for k,(t,v) in copy.CHANNELS.items())
         return band('Enquiries',title,desc)+f'<div class="section wrap routes">{channels}<div><h2>Before sharing information</h2><p>Keep passwords, identity documents and financial details private.</p>{link("/privacy","Privacy notice")}</div></div>'
     if p == '404':
         return band('404',title,desc)+'<div class="wrap section">'+link('/','Return home')+'</div>'

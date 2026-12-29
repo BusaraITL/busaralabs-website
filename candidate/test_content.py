@@ -112,3 +112,27 @@ class Editorial(unittest.TestCase):
             sign({"privacy":"text"})
             with self.assertRaises(ValueError):
                 updates.read_updates(path)
+
+class MailRoutes(unittest.TestCase):
+    def test_destinations(self):
+        import re
+        from urllib.parse import parse_qs, urlsplit
+        for route in pages:
+            links = re.findall(r'href="(mailto:[^"]+)"', render(route))
+            service = route.startswith('solutions/')
+            self.assertEqual(len(links), 8 if route == 'contact' else 2 if service else 0)
+            for link in links:
+                url = urlsplit(link)
+                params = parse_qs(url.query, strict_parsing=True)
+                self.assertEqual(list(params), ['subject'])
+                subject, = params['subject']
+                self.assertTrue(subject.isprintable())
+                expected = 'compliance' if subject == 'Data protection enquiry' else 'hello'
+                self.assertEqual(url.path, expected + '@busaralabs.com')
+                if service:
+                    self.assertTrue(subject.endswith(' - ' + content.SERVICES[route.split('/')[1]][0]))
+        for key in content.CHANNELS:
+            section = render('contact').split('id="'+key+'"',1)[1].split('</div>',1)[0]
+            self.assertIn('mailto:' + ('compliance' if key=='data-protection' else 'hello') + '@busaralabs.com', section)
+            if key=='data-protection':
+                self.assertNotIn('hello@', section)

@@ -208,3 +208,4 @@ footer img{background:var(--ink);border-radius:4px}
 #duka .duka-mark{position:absolute;right:6%;top:1.65rem;width:clamp(3rem,5.6vw,5rem)}
 @media(max-width:720px){.duka .product-art .duka-mark{width:100%}}
 @media(max-width:440px){#duka .duka-mark{position:static;margin-bottom:1rem}}
+.routes a[href^="mailto:"]{max-width:100%;overflow-wrap:anywhere}

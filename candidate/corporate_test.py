@@ -4,6 +4,7 @@ import sys, io, json, zipfile, mimetypes, subprocess
 from urllib.parse import urlsplit
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from enquiry_mail import allowed
 from release import PAGES, handoff, digest, require
 from hero_test import WIDTHS
 
@@ -114,7 +115,7 @@ def scan(browser, blob, folder, axe):
             if width > 850:
                 require(state["brand"] > state["nav"])
             for link in state["links"]:
-                if link in ("https://paamoja.com/waitlist", "mailto:hello@busaralabs.com?subject=Quotation%20request", "mailto:hello@busaralabs.com?subject=Requirements%20discussion"):
+                if link == "https://paamoja.com/waitlist" or link in allowed(slug):
                     continue
                 u = urlsplit(link)
                 name = (u.path[1:] or "index") + ".html"
